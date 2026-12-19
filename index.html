@@ -9,9 +9,12 @@
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05090e;color:#fff;font-family:Arial,sans-serif}
-button,select{font:inherit}button{cursor:pointer}
+button,select{font:inherit}
+button{cursor:pointer}
 #app{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;background:#05090e}
-@media(orientation:portrait){#app{width:100dvh;height:100dvw;left:100dvw;top:0;transform-origin:top left;transform:rotate(90deg)}}
+@media(orientation:portrait){
+ #app{width:100dvh;height:100dvw;left:100dvw;top:0;transform-origin:top left;transform:rotate(90deg)}
+}
 #video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0009,transparent 25%,transparent 72%,#000a)}
 .hud{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:9px 11px;pointer-events:none}
@@ -25,7 +28,8 @@ button,select{font:inherit}button{cursor:pointer}
 .status{display:flex;align-items:center;gap:5px;padding:5px 8px;border-radius:20px;font-size:8px;font-weight:bold;letter-spacing:.5px}
 .dot{width:6px;height:6px;border-radius:50%;background:#35e8a2}
 .dot.rec{background:#ff405c;box-shadow:0 0 8px #ff405c;animation:blink 1s infinite}
-.dot.off{background:#ff405c}.dot.check{background:#ffc247}
+.dot.off{background:#ff405c}
+.dot.check{background:#ffc247}
 @keyframes blink{50%{opacity:.25}}
 .speed-box{position:absolute;top:7%;left:50%;transform:translateX(-50%);display:flex;align-items:baseline;gap:7px;white-space:nowrap}
 .speed-number{font-size:clamp(34px,7vw,58px);font-weight:900;line-height:1;color:#FFD600;text-shadow:0 2px 4px #000,0 0 12px #000}
@@ -66,7 +70,8 @@ button,select{font:inherit}button{cursor:pointer}
 .storage-line{display:flex;justify-content:space-between;gap:8px;font-size:9px;color:#c7d5e2;margin:6px 0}
 .storage-bar{height:8px;background:#263548;border-radius:10px;overflow:hidden;margin:8px 0}
 .storage-fill{height:100%;width:0;background:#16c994;border-radius:10px}
-.storage-fill.warning{background:#ffb547}.storage-fill.danger{background:#ff405c}
+.storage-fill.warning{background:#ffb547}
+.storage-fill.danger{background:#ff405c}
 .storage-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .storage-actions button{flex:1}
 #storageFolder{font-size:9px;color:#16c994;overflow-wrap:anywhere;margin-top:6px}
@@ -78,7 +83,18 @@ button,select{font:inherit}button{cursor:pointer}
 .start-sub{font-size:8px;letter-spacing:2.5px;color:#aab9c9;margin-top:7px}
 .start-button{margin-top:26px;width:100%;padding:14px;border:0;border-radius:10px;background:#16c994;color:#031a14;font-weight:900;font-size:12px;letter-spacing:1px}
 .start-button:disabled{opacity:.6}
-.start-hint{font-size:9px;color:#aab9c9;margin-top:12px;line-height:1.6}
+
+/* AUTO DIM: hanya meredupkan tampilan, bukan canvas rekaman */
+#screenDimmer{
+ position:absolute;
+ inset:0;
+ z-index:100;
+ background:#000;
+ opacity:0;
+ pointer-events:none;
+ transition:opacity 1s ease;
+}
+#screenDimmer.active{opacity:.88}
 </style>
 </head>
 <body>
@@ -95,17 +111,14 @@ button,select{font:inherit}button{cursor:pointer}
    <div class="status glass"><span class="dot" id="statusDot"></span><span id="statusText">STANDBY</span></div>
   </div>
  </div>
-
  <div class="speed-box"><div class="speed-number" id="speed">0</div><div class="speed-unit">KM/H</div></div>
  <div class="location" id="road">Menunggu GPS...</div>
-
  <div class="right-info">
   <div class="info glass"><div class="info-label">LOCAL TIME</div><div class="info-value" id="clock">00:00:00</div></div>
   <div class="info glass"><div class="info-label">DATE</div><div class="info-date" id="date">--</div><div class="info-date" id="weekday"></div></div>
   <div class="info glass"><div class="info-label">CAMERA MODE</div><div class="info-value" id="modeLabel">AUTO</div></div>
   <div class="info glass"><div class="info-label">VIDEO QUALITY</div><div class="info-value" id="qualityLabel">720P</div></div>
  </div>
-
  <div class="bottom">
   <div class="bottom-left">
    <div class="record-state" id="recordState">● READY TO RECORD</div>
@@ -136,7 +149,6 @@ button,select{font:inherit}button{cursor:pointer}
   <div class="setting"><label>Status GPS</label><span id="gpsSetting">Waiting</span></div>
   <div class="setting"><label>Akurasi GPS</label><span id="gpsAccuracy">Belum tersedia</span></div>
   <div class="setting"><label>Status internet</label><span id="netSetting">Memeriksa</span></div>
-
   <div class="storage-box">
    <div class="storage-title">MANAJEMEN PENYIMPANAN</div>
    <div class="setting"><label>Lokasi penyimpanan</label><select id="storageLocation"><option value="internal">Memori internal</option><option value="sd">MicroSD</option></select></div>
@@ -162,6 +174,8 @@ button,select{font:inherit}button{cursor:pointer}
   <div class="start-hint">Tekan untuk mengaktifkan kamera dan GPS.</div>
  </div>
 </div>
+
+<div id="screenDimmer"></div>
 </div>
 
 <script>
@@ -188,6 +202,12 @@ let cameraTrackMonitor=null;
 let backgroundSince=null;
 let lastRecorderState="inactive";
 
+/* AUTO DIM + WAKE LOCK */
+const AUTO_DIM_DELAY=5*60*1000;
+let autoDimTimer=null;
+let screenWakeLock=null;
+let screenIsDimmed=false;
+
 const ROAD_ACCURACY_LIMIT=50;
 const ROAD_LOOKUP_INTERVAL=60000;
 
@@ -201,6 +221,76 @@ function wait(ms){return new Promise(r=>setTimeout(r,ms))}
 function fmt(s){
  return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,"0")).join(":");
 }
+
+/* AUTO DIM */
+function resetAutoDim(){
+ const dimmer=$("screenDimmer");
+ if(!dimmer||!dashcamStarted)return;
+
+ clearTimeout(autoDimTimer);
+
+ if(screenIsDimmed){
+  dimmer.classList.remove("active");
+  screenIsDimmed=false;
+ }
+
+ autoDimTimer=setTimeout(()=>{
+  if(!dashcamStarted)return;
+  if($("settings").classList.contains("show")){
+   resetAutoDim();
+   return;
+  }
+  dimmer.classList.add("active");
+  screenIsDimmed=true;
+ },AUTO_DIM_DELAY);
+}
+
+async function requestScreenWakeLock(){
+ try{
+  if(!("wakeLock" in navigator))return;
+  if(screenWakeLock&&!screenWakeLock.released)return;
+
+  screenWakeLock=await navigator.wakeLock.request("screen");
+
+  screenWakeLock.addEventListener("release",()=>{
+   screenWakeLock=null;
+  });
+ }catch(e){
+  console.warn("Wake Lock tidak tersedia:",e);
+ }
+}
+
+function initScreenDim(){
+ ["pointerdown","touchstart","mousedown","keydown"].forEach(eventName=>{
+  document.addEventListener(eventName,()=>{
+   if(dashcamStarted){
+    resetAutoDim();
+    requestScreenWakeLock();
+   }
+  },{passive:true});
+ });
+
+ document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden&&dashcamStarted){
+   requestScreenWakeLock();
+   resetAutoDim();
+  }
+ });
+
+ window.addEventListener("pageshow",()=>{
+  if(dashcamStarted){
+   requestScreenWakeLock();
+   resetAutoDim();
+  }
+ });
+}
+
+function stopAutoDim(){
+ clearTimeout(autoDimTimer);
+ $("screenDimmer").classList.remove("active");
+ screenIsDimmed=false;
+}
+
 function savePreferences(){
  const s={};
  ["cameraMode","quality","cameraImageMode","loopTime","storageLocation","storageLimit","autoDelete"].forEach(id=>s[id]=$(id).value);
@@ -452,6 +542,8 @@ async function startDashcam(){
  await wait(200);dashcamStarted=true;starting=false;
  $("startScreen").style.display="none";
  startGPS();startNetworkMonitor();startCanvasRenderer();revealHUD();applyCameraImageMode();
+ await requestScreenWakeLock();
+ resetAutoDim();
  toast("DASHCAM AKTIF");
 }
 async function switchCamera(){
@@ -747,7 +839,8 @@ function resetRecordingUI(){
 }
 function stopRecorderSafely(r){
  if(!r||r.state==="inactive")return;
- try{if(r.state==="recording"){try{r.requestData()}catch(e){}}
+ try{
+  if(r.state==="recording"){try{r.requestData()}catch(e){}}
   if(r.state!=="inactive")r.stop();
  }catch(e){console.warn("Stop recorder:",e)}
 }
@@ -912,15 +1005,28 @@ function stopLockScreenMonitor(){
 }
 
 /* SETTINGS */
-function openSettings(){$("settings").classList.add("show");$("controls").classList.remove("dim");clearTimeout(dimTimer)}
-function closeSettings(){$("settings").classList.remove("show");savePreferences();revealHUD()}
+function openSettings(){
+ $("settings").classList.add("show");
+ $("controls").classList.remove("dim");
+ clearTimeout(dimTimer);
+ resetAutoDim();
+}
+function closeSettings(){
+ $("settings").classList.remove("show");
+ savePreferences();
+ revealHUD();
+ resetAutoDim();
+}
 
 /* INIT */
 $("gpsLabel").textContent="GPS MENUNGGU AKTIVASI";
 $("gpsSetting").textContent="Waiting";
 $("cameraModeStatus").textContent="Menunggu kamera";
 $("netSetting").textContent="Belum diperiksa";
-loadPreferences();refreshScreen();restoreFolderReference();
+loadPreferences();
+refreshScreen();
+restoreFolderReference();
+initScreenDim();
 </script>
 </body>
 </html>
