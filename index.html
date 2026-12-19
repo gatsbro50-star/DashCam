@@ -9,13 +9,11 @@
 
 <style>
 *{box-sizing:border-box}
-
 html,body{
  margin:0;width:100%;height:100%;overflow:hidden;
  background:#05090e;color:white;
  font-family:Arial,Helvetica,sans-serif;
 }
-
 button,select{font:inherit}
 
 #app{
@@ -30,12 +28,13 @@ button,select{font:inherit}
  object-fit:cover;background:#000;
 }
 
+/* KOREKSI ARAH GAMBAR KAMERA */
 #video.video-rotated{
  position:absolute;
  left:50%;top:50%;
  width:100dvh;height:100dvw;
  max-width:none;max-height:none;
- transform:translate(-50%,-50%) rotate(90deg);
+ transform:translate(-50%,-50%) rotate(-90deg);
  transform-origin:center center;
  object-fit:cover;
 }
@@ -56,16 +55,13 @@ button,select{font:inherit}
  display:flex;justify-content:space-between;
  align-items:flex-start;gap:12px;
 }
-
 .brand{display:flex;align-items:center;gap:9px}
-
 .logo{
  width:34px;height:34px;border-radius:10px;
  display:grid;place-items:center;background:#ffffff20;
  border:1px solid #ffffff45;backdrop-filter:blur(12px);
  font-weight:900;
 }
-
 .brand-name{font-size:14px;font-weight:900;letter-spacing:2px}
 .brand-sub{font-size:8px;letter-spacing:2px;color:#c4d1dc;margin-top:3px}
 
@@ -74,13 +70,11 @@ button,select{font:inherit}
  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
  box-shadow:0 4px 18px #0002;
 }
-
 .status{
  display:flex;align-items:center;gap:7px;
  padding:8px 12px;border-radius:30px;
  font-size:10px;font-weight:bold;letter-spacing:1px;
 }
-
 .dot{width:7px;height:7px;border-radius:50%;background:#35e8a2}
 .dot.rec{background:#ff405c;box-shadow:0 0 12px #ff405c;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.25}}
@@ -90,12 +84,10 @@ button,select{font:inherit}
  transform:translateY(-50%);
  display:flex;flex-direction:column;gap:12px;
 }
-
 .speed-box{padding:13px 17px;border-radius:15px;min-width:125px}
 .speed-label{font-size:9px;letter-spacing:2px;color:#c5d4e2}
 .speed-number{font-size:49px;font-weight:900;line-height:1.1;letter-spacing:-2px}
 .speed-unit{font-size:10px;color:#c5d4e2;letter-spacing:2px}
-
 .location{
  max-width:210px;padding:9px 12px;border-radius:10px;
  font-size:10px;line-height:1.4;color:#e7f0fa;
@@ -106,7 +98,6 @@ button,select{font:inherit}
  transform:translateY(-50%);
  display:flex;flex-direction:column;gap:10px;align-items:flex-end;
 }
-
 .info{min-width:115px;text-align:right;padding:10px 13px;border-radius:12px}
 .info-label{font-size:8px;color:#bdcbd9;letter-spacing:1.5px}
 .info-value{font-size:19px;font-weight:bold;margin-top:5px}
@@ -121,7 +112,6 @@ button,select{font:inherit}
 .controls{
  display:flex;align-items:center;gap:9px;padding:8px;border-radius:16px;
 }
-
 .control{
  width:43px;height:43px;border-radius:13px;color:white;
  background:#ffffff18;border:1px solid #ffffff45;
@@ -129,14 +119,12 @@ button,select{font:inherit}
  font-size:16px;display:grid;place-items:center;
 }
 .control:active{background:#ffffff45}
-
 .record-button{
  width:53px;height:53px;border-radius:50%;
  border:2px solid #ffffffcc;background:#ff405c;
  box-shadow:0 0 18px #ff405c66;font-size:17px;
 }
 .record-button.active{background:#ffffff24;border-color:#ff405c}
-
 .loop-select{
  color:white;background:#ffffff18;border:1px solid #ffffff45;
  border-radius:10px;padding:10px 8px;font-size:10px;
@@ -149,34 +137,27 @@ button,select{font:inherit}
  background:#0009;padding:15px;
 }
 .settings.show{display:flex}
-
 .panel{
  width:min(400px,100%);max-height:90%;overflow:auto;
  border-radius:18px;padding:18px;background:#101923ef;
  border:1px solid #ffffff35;backdrop-filter:blur(22px);
 }
-
 .panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .panel h2{font-size:15px;letter-spacing:1px}
-
 .setting{
  display:flex;justify-content:space-between;align-items:center;
  gap:10px;padding:13px 0;border-bottom:1px solid #ffffff18;
  font-size:12px;
 }
-
 .setting select{
  max-width:150px;color:white;background:#263548;
  border:1px solid #ffffff30;border-radius:8px;padding:9px;
 }
-
 .action{
  color:white;background:#ffffff18;border:1px solid #ffffff40;
  border-radius:9px;padding:9px 12px;font-size:10px;
 }
-
 .note{font-size:10px;color:#aebdcd;line-height:1.5;margin-top:14px}
-
 #toast{
  position:absolute;top:75px;left:50%;transform:translateX(-50%);
  background:#101923dd;border:1px solid #ffffff40;
@@ -184,7 +165,6 @@ button,select{font:inherit}
  display:none;z-index:30;
 }
 
-/* PUTAR APLIKASI JIKA HP PORTRAIT */
 @media(orientation:portrait){
  #app{
   width:100dvh;height:100vw;
@@ -197,12 +177,10 @@ button,select{font:inherit}
 
 <body>
 <div id="app">
-
  <video id="video" autoplay muted playsinline></video>
  <div class="shade"></div>
 
  <div class="hud" id="hud">
-
   <div class="top">
    <div class="brand">
     <div class="logo">D</div>
@@ -211,7 +189,6 @@ button,select{font:inherit}
      <div class="brand-sub">GLASS COCKPIT</div>
     </div>
    </div>
-
    <div class="status glass">
     <span class="dot" id="statusDot"></span>
     <span id="statusText">STANDBY</span>
@@ -232,13 +209,11 @@ button,select{font:inherit}
     <div class="info-label">LOCAL TIME</div>
     <div class="info-value" id="clock">00:00:00</div>
    </div>
-
    <div class="info glass">
     <div class="info-label">DATE</div>
     <div class="info-date" id="date">--</div>
     <div class="info-date" id="weekday"></div>
    </div>
-
    <div class="info glass">
     <div class="info-label">VIDEO QUALITY</div>
     <div class="info-value" id="qualityLabel">720P</div>
@@ -253,17 +228,15 @@ button,select{font:inherit}
    </div>
 
    <div class="controls glass">
-    <button class="control" onclick="switchCamera()" title="Ganti kamera">⇄</button>
-
+    <button class="control" onclick="switchCamera()">⇄</button>
     <select class="loop-select" id="loopTime">
      <option value="1">LOOP 1M</option>
      <option value="3" selected>LOOP 3M</option>
      <option value="5">LOOP 5M</option>
     </select>
-
     <button class="control record-button" id="recordBtn" onclick="toggleRecording()">●</button>
-    <button class="control" onclick="openSettings()" title="Pengaturan">⚙</button>
-    <button class="control" onclick="toggleFullscreen()" title="Layar penuh">⛶</button>
+    <button class="control" onclick="openSettings()">⚙</button>
+    <button class="control" onclick="toggleFullscreen()">⛶</button>
    </div>
   </div>
  </div>
@@ -276,7 +249,6 @@ button,select{font:inherit}
     <h2>DASHCAM SETTINGS</h2>
     <button class="action" onclick="closeSettings()">✕</button>
    </div>
-
    <div class="setting">
     <label>Camera</label>
     <select id="cameraMode">
@@ -284,7 +256,6 @@ button,select{font:inherit}
      <option value="user">Front Camera</option>
     </select>
    </div>
-
    <div class="setting">
     <label>Video Quality</label>
     <select id="quality">
@@ -293,22 +264,18 @@ button,select{font:inherit}
      <option value="1080">HD 1080p</option>
     </select>
    </div>
-
    <div class="setting">
     <label>Storage Folder</label>
     <button class="action" onclick="chooseStorage()">SELECT</button>
    </div>
-
    <div class="setting">
     <label>Landscape</label>
     <button class="action" onclick="lockLandscape()">LOCK</button>
    </div>
-
    <div class="setting">
     <label>GPS Status</label>
     <span id="gpsSetting">Waiting</span>
    </div>
-
    <p class="note">
     Kamera dan GPS memerlukan izin browser dan HTTPS.
     Rekaman disimpan sebagai WebM. Browser dapat membatasi
@@ -316,7 +283,6 @@ button,select{font:inherit}
    </p>
   </div>
  </div>
-
 </div>
 
 <script>
@@ -338,7 +304,6 @@ let dimTimer=null;
 let displayActivated=false;
 let displayActivation=null;
 
-/* AKTIVASI LAYAR PADA SENTUHAN PERTAMA */
 async function activateDisplay(){
  if(displayActivated)return displayActivation;
 
@@ -357,16 +322,13 @@ async function activateDisplay(){
   }catch(e){}
 
   await new Promise(resolve=>setTimeout(resolve,350));
-
   fitCameraOrientation();
-
   displayActivated=true;
  })();
 
  return displayActivation;
 }
 
-/* DETEKSI ORIENTASI VIDEO */
 function fitCameraOrientation(){
  const video=$("video");
  const app=$("app");
@@ -374,7 +336,6 @@ function fitCameraOrientation(){
  if(!video.videoWidth||!video.videoHeight)return;
 
  const rect=app.getBoundingClientRect();
-
  if(!rect.width||!rect.height)return;
 
  const screenRatio=rect.width/rect.height;
@@ -403,7 +364,6 @@ if(screen.orientation){
  });
 }
 
-/* SENTUHAN PERTAMA MENGAKTIFKAN FULLSCREEN */
 document.addEventListener("pointerdown",()=>{
  activateDisplay();
 },{once:true});
@@ -411,16 +371,12 @@ document.addEventListener("pointerdown",()=>{
 function toast(message){
  $("toast").textContent=message;
  $("toast").style.display="block";
-
- setTimeout(()=>{
-  $("toast").style.display="none";
- },2500);
+ setTimeout(()=>{$("toast").style.display="none"},2500);
 }
 
 function revealHUD(){
  $("hud").classList.remove("dim");
  clearTimeout(dimTimer);
-
  dimTimer=setTimeout(()=>{
   if(!$("settings").classList.contains("show")){
    $("hud").classList.add("dim");
@@ -444,7 +400,6 @@ function clockUpdate(){
  $("weekday").textContent=
   d.toLocaleDateString("id-ID",{weekday:"long"});
 }
-
 setInterval(clockUpdate,1000);
 clockUpdate();
 
@@ -468,7 +423,6 @@ async function toggleFullscreen(){
   }else{
    await document.exitFullscreen();
   }
-
   setTimeout(fitCameraOrientation,300);
  }catch(e){
   toast("Fullscreen tidak didukung");
@@ -492,12 +446,8 @@ async function startCamera(){
    audio:false,
    video:{
     facingMode:cameraFacing,
-    width:{
-     ideal:q===480?640:q===720?1280:1920
-    },
-    height:{
-     ideal:q===480?480:q===720?720:1080
-    }
+    width:{ideal:q===480?640:q===720?1280:1920},
+    height:{ideal:q===480?480:q===720?720:1080}
    }
   });
 
@@ -516,29 +466,21 @@ async function startCamera(){
   setTimeout(fitCameraOrientation,1500);
 
   toast("Kamera aktif");
-
  }catch(e){
   toast("Kamera: "+e.message);
  }
 }
 
 async function switchCamera(){
- if(recording){
-  return toast("Stop rekaman dahulu");
- }
+ if(recording)return toast("Stop rekaman dahulu");
 
- cameraFacing=
-  cameraFacing==="environment"?"user":"environment";
-
+ cameraFacing=cameraFacing==="environment"?"user":"environment";
  $("cameraMode").value=cameraFacing;
-
  await startCamera();
 }
 
 async function applySettings(){
- if(recording){
-  return toast("Stop rekaman dahulu");
- }
+ if(recording)return toast("Stop rekaman dahulu");
 
  cameraFacing=$("cameraMode").value;
  await startCamera();
@@ -561,13 +503,10 @@ function startGPS(){
 
   $("gpsLabel").textContent="GPS CONNECTED";
   $("gpsSetting").textContent="Connected";
-
-  $("statusText").textContent=
-   recording?"RECORDING":"GPS ACTIVE";
+  $("statusText").textContent=recording?"RECORDING":"GPS ACTIVE";
 
   if(Date.now()-lastGeocode>15000){
    lastGeocode=Date.now();
-
    try{
     const url=
      "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+
@@ -581,10 +520,8 @@ function startGPS(){
      a.road||a.suburb||"Lokasi terdeteksi",
      a.city||a.town||a.village||""
     ].filter(Boolean).join(", ");
-
    }catch(e){}
   }
-
  },()=>{
   $("gpsLabel").textContent="GPS UNAVAILABLE";
   $("gpsSetting").textContent="Unavailable";
@@ -602,11 +539,8 @@ async function chooseStorage(){
  }
 
  try{
-  folderHandle=
-   await window.showDirectoryPicker({mode:"readwrite"});
-
+  folderHandle=await window.showDirectoryPicker({mode:"readwrite"});
   toast("Folder penyimpanan dipilih");
-
  }catch(e){}
 }
 
@@ -630,24 +564,19 @@ async function saveBlob(blob){
   try{
    const f=await folderHandle.getFileHandle(name,{create:true});
    const w=await f.createWritable();
-
    await w.write(blob);
    await w.close();
-
    return;
   }catch(e){}
  }
 
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");
-
  a.href=url;
  a.download=name;
-
  document.body.appendChild(a);
  a.click();
  a.remove();
-
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 
@@ -655,18 +584,15 @@ function startSegment(){
  if(!recording||!stream)return;
 
  const type=getMime();
-
- const currentRecorder=
-  new MediaRecorder(stream,type?{mimeType:type}:undefined);
+ const currentRecorder=new MediaRecorder(
+  stream,type?{mimeType:type}:undefined
+ );
 
  recorder=currentRecorder;
-
  const chunks=[];
 
  currentRecorder.ondataavailable=e=>{
-  if(e.data.size){
-   chunks.push(e.data);
-  }
+  if(e.data.size)chunks.push(e.data);
  };
 
  currentRecorder.onstop=()=>{
@@ -686,15 +612,10 @@ function startSegment(){
 }
 
 async function toggleRecording(){
-
  if(!recording){
-
   await activateDisplay();
 
-  if(!stream){
-   await startCamera();
-  }
-
+  if(!stream)await startCamera();
   if(!stream)return;
 
   if(!window.MediaRecorder){
@@ -707,9 +628,7 @@ async function toggleRecording(){
 
   $("recordBtn").classList.add("active");
   $("recordBtn").textContent="■";
-
   $("recordState").textContent="● RECORDING";
-
   $("statusDot").classList.add("rec");
   $("statusText").textContent="RECORDING";
 
@@ -721,12 +640,10 @@ async function toggleRecording(){
   },1000);
 
   revealHUD();
-
   setTimeout(fitCameraOrientation,300);
   setTimeout(fitCameraOrientation,1000);
 
  }else{
-
   recording=false;
 
   clearTimeout(segmentTimer);
@@ -738,14 +655,11 @@ async function toggleRecording(){
 
   $("recordBtn").classList.remove("active");
   $("recordBtn").textContent="●";
-
   $("recordState").textContent="● READY TO RECORD";
-
   $("statusDot").classList.remove("rec");
   $("statusText").textContent="STANDBY";
 
   setTimeout(fitCameraOrientation,300);
-
   toast("Rekaman dihentikan");
  }
 }
