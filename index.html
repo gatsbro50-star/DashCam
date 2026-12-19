@@ -23,7 +23,6 @@ button,select{font:inherit}
  overflow:hidden;background:#05090e;
 }
 
-/* VIDEO NORMAL: LANDSCAPE */
 #video{
  position:absolute;inset:0;display:block;
  width:100%;height:100%;
@@ -31,7 +30,6 @@ button,select{font:inherit}
  object-fit:cover;background:#000;
 }
 
-/* VIDEO SUMBER PORTRAIT DI LAYAR LANDSCAPE */
 #video.video-rotated{
  position:absolute;
  left:50%;top:50%;
@@ -186,7 +184,7 @@ button,select{font:inherit}
  display:none;z-index:30;
 }
 
-/* PUTAR SELURUH APLIKASI SAAT HP PORTRAIT */
+/* PUTAR APLIKASI JIKA HP PORTRAIT */
 @media(orientation:portrait){
  #app{
   width:100dvh;height:100vw;
@@ -337,7 +335,38 @@ let segmentNo=0;
 let lastGeocode=0;
 let dimTimer=null;
 
-/* PENYESUAIAN ORIENTASI VIDEO */
+let displayActivated=false;
+let displayActivation=null;
+
+/* AKTIVASI LAYAR PADA SENTUHAN PERTAMA */
+async function activateDisplay(){
+ if(displayActivated)return displayActivation;
+
+ displayActivation=(async()=>{
+  try{
+   if(!document.fullscreenElement &&
+      document.documentElement.requestFullscreen){
+    await document.documentElement.requestFullscreen();
+   }
+  }catch(e){}
+
+  try{
+   if(screen.orientation?.lock){
+    await screen.orientation.lock("landscape");
+   }
+  }catch(e){}
+
+  await new Promise(resolve=>setTimeout(resolve,350));
+
+  fitCameraOrientation();
+
+  displayActivated=true;
+ })();
+
+ return displayActivation;
+}
+
+/* DETEKSI ORIENTASI VIDEO */
 function fitCameraOrientation(){
  const video=$("video");
  const app=$("app");
@@ -345,13 +374,12 @@ function fitCameraOrientation(){
  if(!video.videoWidth||!video.videoHeight)return;
 
  const rect=app.getBoundingClientRect();
+
+ if(!rect.width||!rect.height)return;
+
  const screenRatio=rect.width/rect.height;
  const videoRatio=video.videoWidth/video.videoHeight;
 
- /*
-  Jika layar landscape tetapi sumber video portrait,
-  putar video 90 derajat.
- */
  const shouldRotate=screenRatio>1 && videoRatio<1;
 
  video.classList.toggle("video-rotated",shouldRotate);
@@ -374,6 +402,11 @@ if(screen.orientation){
   setTimeout(fitCameraOrientation,300);
  });
 }
+
+/* SENTUHAN PERTAMA MENGAKTIFKAN FULLSCREEN */
+document.addEventListener("pointerdown",()=>{
+ activateDisplay();
+},{once:true});
 
 function toast(message){
  $("toast").textContent=message;
@@ -424,22 +457,8 @@ function fmt(s){
 }
 
 async function lockLandscape(){
- try{
-  if(!document.fullscreenElement &&
-     document.documentElement.requestFullscreen){
-   await document.documentElement.requestFullscreen();
-  }
-
-  if(screen.orientation?.lock){
-   await screen.orientation.lock("landscape");
-  }
-
-  setTimeout(fitCameraOrientation,300);
-  toast("Landscape mode aktif");
-
- }catch(e){
-  toast("Gunakan rotasi otomatis atau putar HP");
- }
+ await activateDisplay();
+ toast("Landscape mode aktif");
 }
 
 async function toggleFullscreen(){
@@ -451,7 +470,6 @@ async function toggleFullscreen(){
   }
 
   setTimeout(fitCameraOrientation,300);
-
  }catch(e){
   toast("Fullscreen tidak didukung");
  }
@@ -488,7 +506,6 @@ async function startCamera(){
 
   $("qualityLabel").textContent=q+"P";
 
-  /* Tunggu metadata kamera sebelum menyesuaikan orientasi */
   if($("video").readyState>=1){
    fitCameraOrientation();
   }else{
@@ -672,7 +689,7 @@ async function toggleRecording(){
 
  if(!recording){
 
-  await lockLandscape();
+  await activateDisplay();
 
   if(!stream){
    await startCamera();
@@ -705,7 +722,6 @@ async function toggleRecording(){
 
   revealHUD();
 
-  /* Pastikan orientasi video diperiksa lagi setelah REC */
   setTimeout(fitCameraOrientation,300);
   setTimeout(fitCameraOrientation,1000);
 
