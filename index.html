@@ -21,22 +21,28 @@ button,select{font:inherit}
  overflow:hidden;background:#05090e;
 }
 
-/* VIDEO KAMERA */
 #video{
  position:absolute;
  left:0;top:0;
  width:100%;height:100%;
  object-fit:cover;
  background:#000;
- transform:none;
 }
 
-/* Video dari sensor portrait diputar agar landscape */
-#video.video-rotated{
- left:50%;
- top:50%;
- transform:translate(-50%,-50%) rotate(90deg);
- object-fit:cover;
+/* Rotasi paksa video ketika HP portrait */
+@media(orientation:portrait){
+ #video.video-rotated{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:100dvh;
+  height:100vw;
+  max-width:none;
+  max-height:none;
+  transform:translate(-50%,-50%) rotate(90deg);
+  transform-origin:center center;
+  object-fit:cover;
+ }
 }
 
 .shade{
@@ -294,26 +300,13 @@ let cameraFacing="environment";
 let startTime=0,segmentTimer=null,durationTimer=null;
 let segmentNo=0,lastGeocode=0,dimTimer=null;
 
-/*
- * DETEKSI ORIENTASI VIDEO
- * Jika video sumber portrait, putar 90 derajat.
- * Ukuran elemen disesuaikan dengan ukuran area aplikasi
- * agar hasil rotasi tetap memenuhi layar.
- */
+/* ROTASI PAKSA VIDEO BERDASARKAN ORIENTASI HP */
 function fitCameraOrientation(){
  const video=$("video");
- const app=$("app");
+ const portrait=window.matchMedia("(orientation: portrait)").matches;
 
- if(!video.videoWidth || !video.videoHeight)return;
-
- if(video.videoHeight>video.videoWidth){
+ if(portrait){
   video.classList.add("video-rotated");
-
-  const appWidth=app.clientWidth;
-  const appHeight=app.clientHeight;
-
-  video.style.width=appHeight+"px";
-  video.style.height=appWidth+"px";
  }else{
   video.classList.remove("video-rotated");
   video.style.width="100%";
@@ -325,7 +318,7 @@ $("video").addEventListener("loadedmetadata",fitCameraOrientation);
 $("video").addEventListener("resize",fitCameraOrientation);
 window.addEventListener("resize",fitCameraOrientation);
 window.addEventListener("orientationchange",()=>{
- setTimeout(fitCameraOrientation,400);
+ setTimeout(fitCameraOrientation,500);
 });
 
 function toast(message){
@@ -368,6 +361,7 @@ async function lockLandscape(){
   if(screen.orientation?.lock)
    await screen.orientation.lock("landscape");
 
+  setTimeout(fitCameraOrientation,300);
   toast("Landscape mode aktif");
  }catch(e){
   toast("Gunakan rotasi otomatis atau putar HP");
@@ -409,7 +403,6 @@ async function startCamera(){
   });
 
   $("video").srcObject=stream;
-
   await $("video").play();
 
   fitCameraOrientation();
@@ -614,6 +607,7 @@ function closeSettings(){
 }
 
 startGPS();
+fitCameraOrientation();
 
 if(navigator.mediaDevices?.getUserMedia){
  startCamera();
