@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#05090e">
-<title>DASHCAM PRO - Glass Cockpit</title>
+<title>DASHCAM PRO</title>
 
 <style>
 *{box-sizing:border-box}
@@ -15,84 +15,64 @@ html,body{
  font-family:Arial,Helvetica,sans-serif;
 }
 button,select{font:inherit}
-
 #app{
  position:absolute;inset:0;width:100vw;height:100dvh;
  overflow:hidden;background:#05090e;
 }
-
 #video{
- position:absolute;inset:0;display:block;
- width:100%;height:100%;
- max-width:none;max-height:none;
+ position:absolute;inset:0;width:100%;height:100%;
  object-fit:cover;background:#000;
 }
-
-/* KOREKSI ARAH GAMBAR KAMERA */
 #video.video-rotated{
  position:absolute;
  left:50%;top:50%;
  width:100dvh;height:100dvw;
- max-width:none;max-height:none;
  transform:translate(-50%,-50%) rotate(-90deg);
  transform-origin:center center;
  object-fit:cover;
 }
-
 .shade{
  position:absolute;inset:0;pointer-events:none;
- background:linear-gradient(180deg,#0009 0%,transparent 25%,transparent 65%,#000b 100%);
+ background:linear-gradient(180deg,#0009,transparent 25%,transparent 65%,#000b);
 }
-
 .hud{
  position:absolute;inset:0;display:flex;
  flex-direction:column;justify-content:space-between;
- padding:15px 19px;transition:opacity .5s ease;
+ padding:15px 19px;transition:opacity .5s;
 }
 .hud.dim{opacity:.16}
-
-.top{
- display:flex;justify-content:space-between;
- align-items:flex-start;gap:12px;
-}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .brand{display:flex;align-items:center;gap:9px}
 .logo{
  width:34px;height:34px;border-radius:10px;
  display:grid;place-items:center;background:#ffffff20;
- border:1px solid #ffffff45;backdrop-filter:blur(12px);
- font-weight:900;
+ border:1px solid #ffffff45;font-weight:900;
 }
 .brand-name{font-size:14px;font-weight:900;letter-spacing:2px}
 .brand-sub{font-size:8px;letter-spacing:2px;color:#c4d1dc;margin-top:3px}
-
 .glass{
- background:#10192355;border:1px solid #ffffff30;
+ background:#10192388;border:1px solid #ffffff30;
  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
- box-shadow:0 4px 18px #0002;
 }
 .status{
- display:flex;align-items:center;gap:7px;
- padding:8px 12px;border-radius:30px;
- font-size:10px;font-weight:bold;letter-spacing:1px;
+ display:flex;align-items:center;gap:7px;padding:8px 12px;
+ border-radius:30px;font-size:10px;font-weight:bold;letter-spacing:1px;
 }
 .dot{width:7px;height:7px;border-radius:50%;background:#35e8a2}
 .dot.rec{background:#ff405c;box-shadow:0 0 12px #ff405c;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.25}}
-
 .middle{
- position:absolute;left:20px;top:50%;
- transform:translateY(-50%);
+ position:absolute;left:20px;top:50%;transform:translateY(-50%);
  display:flex;flex-direction:column;gap:12px;
 }
 .speed-box{padding:13px 17px;border-radius:15px;min-width:125px}
 .speed-label{font-size:9px;letter-spacing:2px;color:#c5d4e2}
-.speed-number{font-size:49px;font-weight:900;line-height:1.1;letter-spacing:-2px}
+.speed-number{font-size:49px;font-weight:900;line-height:1.1}
 .speed-unit{font-size:10px;color:#c5d4e2;letter-spacing:2px}
 .location{
  max-width:210px;padding:9px 12px;border-radius:10px;
- font-size:10px;line-height:1.4;color:#e7f0fa;
+ font-size:10px;line-height:1.4;
 }
-
 .right-info{
  position:absolute;right:20px;top:50%;
  transform:translateY(-50%);
@@ -102,39 +82,29 @@ button,select{font:inherit}
 .info-label{font-size:8px;color:#bdcbd9;letter-spacing:1.5px}
 .info-value{font-size:19px;font-weight:bold;margin-top:5px}
 .info-date{font-size:11px;color:#dce8f4;margin-top:4px}
-
 .bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .bottom-left{display:flex;flex-direction:column;gap:7px}
 .record-state{font-size:10px;letter-spacing:1.5px;font-weight:bold;color:#ff6478}
 .duration{font-size:21px;font-weight:800}
 .road-status{font-size:9px;color:#c6d5e4}
-
-.controls{
- display:flex;align-items:center;gap:9px;padding:8px;border-radius:16px;
-}
+.controls{display:flex;align-items:center;gap:9px;padding:8px;border-radius:16px}
 .control{
  width:43px;height:43px;border-radius:13px;color:white;
  background:#ffffff18;border:1px solid #ffffff45;
- backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
  font-size:16px;display:grid;place-items:center;
 }
-.control:active{background:#ffffff45}
 .record-button{
  width:53px;height:53px;border-radius:50%;
- border:2px solid #ffffffcc;background:#ff405c;
- box-shadow:0 0 18px #ff405c66;font-size:17px;
+ border:2px solid #ffffffcc;background:#ff405c;font-size:17px;
 }
 .record-button.active{background:#ffffff24;border-color:#ff405c}
 .loop-select{
- color:white;background:#ffffff18;border:1px solid #ffffff45;
- border-radius:10px;padding:10px 8px;font-size:10px;
- backdrop-filter:blur(12px);max-width:95px;
+ color:white;background:#263548;border:1px solid #ffffff45;
+ border-radius:10px;padding:10px 8px;font-size:10px;max-width:95px;
 }
-
 .settings{
  position:absolute;inset:0;z-index:10;display:none;
- align-items:center;justify-content:center;
- background:#0009;padding:15px;
+ align-items:center;justify-content:center;background:#0009;padding:15px;
 }
 .settings.show{display:flex}
 .panel{
@@ -146,8 +116,7 @@ button,select{font:inherit}
 .panel h2{font-size:15px;letter-spacing:1px}
 .setting{
  display:flex;justify-content:space-between;align-items:center;
- gap:10px;padding:13px 0;border-bottom:1px solid #ffffff18;
- font-size:12px;
+ gap:10px;padding:13px 0;border-bottom:1px solid #ffffff18;font-size:12px;
 }
 .setting select{
  max-width:150px;color:white;background:#263548;
@@ -160,10 +129,34 @@ button,select{font:inherit}
 .note{font-size:10px;color:#aebdcd;line-height:1.5;margin-top:14px}
 #toast{
  position:absolute;top:75px;left:50%;transform:translateX(-50%);
- background:#101923dd;border:1px solid #ffffff40;
+ background:#101923ee;border:1px solid #ffffff40;
  padding:9px 15px;border-radius:20px;font-size:10px;
  display:none;z-index:30;
 }
+
+/* LAYAR PEMBUKA */
+#startScreen{
+ position:absolute;inset:0;z-index:50;
+ display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(145deg,#07111d,#101e30);
+ padding:20px;text-align:center;
+}
+.start-card{width:min(340px,100%)}
+.start-logo{
+ width:68px;height:68px;margin:0 auto 20px;
+ border-radius:20px;border:1px solid #ffffff55;
+ background:#ffffff15;display:grid;place-items:center;
+ font-size:32px;font-weight:900;
+}
+.start-title{font-size:22px;font-weight:900;letter-spacing:3px}
+.start-sub{font-size:10px;letter-spacing:3px;color:#aab9c9;margin-top:8px}
+.start-button{
+ margin-top:35px;width:100%;padding:18px 15px;
+ border:0;border-radius:14px;background:#16c994;
+ color:#031a14;font-weight:900;font-size:14px;
+ letter-spacing:1px;box-shadow:0 8px 30px #16c99444;
+}
+.start-hint{font-size:10px;color:#aab9c9;margin-top:15px;line-height:1.6}
 
 @media(orientation:portrait){
  #app{
@@ -177,6 +170,7 @@ button,select{font:inherit}
 
 <body>
 <div id="app">
+
  <video id="video" autoplay muted playsinline></video>
  <div class="shade"></div>
 
@@ -226,7 +220,6 @@ button,select{font:inherit}
     <div class="duration" id="duration">00:00:00</div>
     <div class="road-status" id="gpsLabel">GPS CONNECTING</div>
    </div>
-
    <div class="controls glass">
     <button class="control" onclick="switchCamera()">⇄</button>
     <select class="loop-select" id="loopTime">
@@ -278,11 +271,26 @@ button,select{font:inherit}
    </div>
    <p class="note">
     Kamera dan GPS memerlukan izin browser dan HTTPS.
-    Rekaman disimpan sebagai WebM. Browser dapat membatasi
-    rekaman ketika aplikasi berada di latar belakang.
+    Rekaman disimpan sebagai WebM.
    </p>
   </div>
  </div>
+
+ <!-- TOMBOL AKTIVASI AWAL -->
+ <div id="startScreen">
+  <div class="start-card">
+   <div class="start-logo">D</div>
+   <div class="start-title">DASHCAM PRO</div>
+   <div class="start-sub">GLASS COCKPIT SYSTEM</div>
+   <button class="start-button" id="startButton" onclick="startDashcam()">
+    AKTIFKAN DASHCAM
+   </button>
+   <div class="start-hint">
+    Tekan untuk mengaktifkan layar penuh dan menyesuaikan posisi kamera.
+   </div>
+  </div>
+ </div>
+
 </div>
 
 <script>
@@ -300,35 +308,52 @@ let durationTimer=null;
 let segmentNo=0;
 let lastGeocode=0;
 let dimTimer=null;
+let dashcamStarted=false;
 
-let displayActivated=false;
-let displayActivation=null;
-
-async function activateDisplay(){
- if(displayActivated)return displayActivation;
-
- displayActivation=(async()=>{
-  try{
-   if(!document.fullscreenElement &&
-      document.documentElement.requestFullscreen){
-    await document.documentElement.requestFullscreen();
-   }
-  }catch(e){}
-
-  try{
-   if(screen.orientation?.lock){
-    await screen.orientation.lock("landscape");
-   }
-  }catch(e){}
-
-  await new Promise(resolve=>setTimeout(resolve,350));
-  fitCameraOrientation();
-  displayActivated=true;
- })();
-
- return displayActivation;
+function wait(ms){
+ return new Promise(resolve=>setTimeout(resolve,ms));
 }
 
+/* AKTIVASI UTAMA */
+async function startDashcam(){
+ if(dashcamStarted)return;
+
+ $("startButton").disabled=true;
+ $("startButton").textContent="MENGAKTIFKAN...";
+
+ try{
+  if(!document.fullscreenElement &&
+     document.documentElement.requestFullscreen){
+   await document.documentElement.requestFullscreen();
+  }
+ }catch(e){
+  toast("Fullscreen ditolak browser. Melanjutkan...");
+ }
+
+ try{
+  if(screen.orientation?.lock){
+   await screen.orientation.lock("landscape");
+  }
+ }catch(e){}
+
+ await wait(500);
+
+ await startCamera();
+
+ await wait(500);
+ fitCameraOrientation();
+
+ await wait(500);
+ fitCameraOrientation();
+
+ dashcamStarted=true;
+ $("startScreen").style.display="none";
+ revealHUD();
+
+ toast("DASHCAM AKTIF");
+}
+
+/* PENYESUAIAN KAMERA */
 function fitCameraOrientation(){
  const video=$("video");
  const app=$("app");
@@ -363,10 +388,6 @@ if(screen.orientation){
   setTimeout(fitCameraOrientation,300);
  });
 }
-
-document.addEventListener("pointerdown",()=>{
- activateDisplay();
-},{once:true});
 
 function toast(message){
  $("toast").textContent=message;
@@ -412,7 +433,13 @@ function fmt(s){
 }
 
 async function lockLandscape(){
- await activateDisplay();
+ try{
+  if(screen.orientation?.lock){
+   await screen.orientation.lock("landscape");
+  }
+ }catch(e){}
+ await wait(300);
+ fitCameraOrientation();
  toast("Landscape mode aktif");
 }
 
@@ -423,7 +450,8 @@ async function toggleFullscreen(){
   }else{
    await document.exitFullscreen();
   }
-  setTimeout(fitCameraOrientation,300);
+  await wait(300);
+  fitCameraOrientation();
  }catch(e){
   toast("Fullscreen tidak didukung");
  }
@@ -432,7 +460,7 @@ async function toggleFullscreen(){
 async function startCamera(){
  try{
   if(!navigator.mediaDevices?.getUserMedia){
-   throw new Error("Gunakan browser yang mendukung kamera melalui HTTPS");
+   throw new Error("Kamera memerlukan HTTPS dan browser yang mendukung");
   }
 
   if(stream){
@@ -456,18 +484,21 @@ async function startCamera(){
 
   $("qualityLabel").textContent=q+"P";
 
-  if($("video").readyState>=1){
-   fitCameraOrientation();
-  }else{
-   $("video").addEventListener("loadedmetadata",fitCameraOrientation,{once:true});
-  }
+  await new Promise(resolve=>{
+   if($("video").readyState>=1)resolve();
+   else $("video").addEventListener("loadedmetadata",resolve,{once:true});
+  });
 
+  fitCameraOrientation();
   setTimeout(fitCameraOrientation,500);
-  setTimeout(fitCameraOrientation,1500);
+  setTimeout(fitCameraOrientation,1200);
 
-  toast("Kamera aktif");
+  return true;
  }catch(e){
   toast("Kamera: "+e.message);
+  $("startButton").disabled=false;
+  $("startButton").textContent="COBA LAGI";
+  return false;
  }
 }
 
@@ -613,10 +644,14 @@ function startSegment(){
 
 async function toggleRecording(){
  if(!recording){
-  await activateDisplay();
+  if(!dashcamStarted){
+   return toast("Aktifkan Dashcam dahulu");
+  }
 
-  if(!stream)await startCamera();
-  if(!stream)return;
+  if(!stream){
+   const ok=await startCamera();
+   if(!ok)return;
+  }
 
   if(!window.MediaRecorder){
    return toast("MediaRecorder tidak didukung");
@@ -640,8 +675,6 @@ async function toggleRecording(){
   },1000);
 
   revealHUD();
-  setTimeout(fitCameraOrientation,300);
-  setTimeout(fitCameraOrientation,1000);
 
  }else{
   recording=false;
@@ -659,7 +692,6 @@ async function toggleRecording(){
   $("statusDot").classList.remove("rec");
   $("statusText").textContent="STANDBY";
 
-  setTimeout(fitCameraOrientation,300);
   toast("Rekaman dihentikan");
  }
 }
@@ -676,10 +708,6 @@ function closeSettings(){
 }
 
 startGPS();
-
-if(navigator.mediaDevices?.getUserMedia){
- startCamera();
-}
 </script>
 </body>
 </html>
