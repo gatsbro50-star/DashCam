@@ -150,6 +150,7 @@ button,select{font:inherit}button{cursor:pointer}
    <div class="note" id="storageStatus">Pilih folder khusus Dashcam.</div>
   </div>
   <p class="note">Internet dan GPS memiliki indikator terpisah. Nama jalan memakai OpenStreetMap saat online dan cache lokasi saat offline. Data peta © OpenStreetMap contributors. MP4 H.264 diprioritaskan jika didukung, WebM sebagai cadangan.</p>
+  <p class="note">Pemantauan background hanya membaca status saat JavaScript masih berjalan. Tidak menjamin kamera tetap aktif ketika layar dikunci.</p>
  </div>
 </div>
 
@@ -179,8 +180,13 @@ let starting=false,autoExposureTimer=null,lastExposureChange=0;
 let saveQueue=Promise.resolve(),stopPromise=null,lastGeocode=0;
 let currentLat=null,currentLon=null,lastGeocodeLat=null,lastGeocodeLon=null;
 let onlineVerified=false,networkCheckBusy=false,networkTimer=null;
-let gpsAccuracy=null,geocodeBusy=false;
-let lastAutoTarget=null;
+let gpsAccuracy=null,geocodeBusy=false,lastAutoTarget=null;
+
+/* LOCK MONITOR */
+let lockMonitorTimer=null;
+let cameraTrackMonitor=null;
+let backgroundSince=null;
+let lastRecorderState="inactive";
 
 const ROAD_ACCURACY_LIMIT=50;
 const ROAD_LOOKUP_INTERVAL=60000;
@@ -306,13 +312,11 @@ async function showCachedRoad(lat,lon){
   $("road").textContent=item.road+" • CACHE";
   return true;
  }
- if(!currentRoad||currentRoad==="Lokasi GPS belum tersedia"){
-  $("road").textContent="MENCARI NAMA JALAN...";
- }
+ if(!currentRoad||currentRoad==="Lokasi GPS belum tersedia")$("road").textContent="MENCARI NAMA JALAN...";
  return false;
 }
 
-/* INDIKATOR INTERNET */
+/* INTERNET */
 function setNetworkState(state,message){
  onlineVerified=state==="online";
  const dot=$("netDot");
@@ -343,19 +347,14 @@ async function checkInternet(){
  let ok=false;
  try{
   if(!navigator.onLine)throw Error("Perangkat melaporkan offline");
-  await fetch("https://www.gstatic.com/generate_204?check="+Date.now(),{
-   method:"GET",cache:"no-store",mode:"no-cors",signal:controller.signal
-  });
+  await fetch("https://www.gstatic.com/generate_204?check="+Date.now(),{method:"GET",cache:"no-store",mode:"no-cors",signal:controller.signal});
   ok=true;
  }catch(e){
   try{
    const fallback=new AbortController();
    const t=setTimeout(()=>fallback.abort(),4500);
-   await fetch("https://connectivitycheck.gstatic.com/generate_204?check="+Date.now(),{
-    method:"GET",cache:"no-store",mode:"no-cors",signal:fallback.signal
-   });
-   clearTimeout(t);
-   ok=true;
+   await fetch("https://connectivitycheck.gstatic.com/generate_204?check="+Date.now(),{method:"GET",cache:"no-store",mode:"no-cors",signal:fallback.signal});
+   clearTimeout(t);ok=true;
   }catch(e2){ok=false}
  }
  clearTimeout(timer);
@@ -384,7 +383,7 @@ function clockUpdate(){
 }
 setInterval(clockUpdate,1000);clockUpdate();
 
-/* HUD DAN LAYAR */
+/* HUD */
 function revealHUD(){
  $("controls").classList.remove("dim");clearTimeout(dimTimer);
  dimTimer=setTimeout(()=>{if(!$("settings").classList.contains("show"))$("controls").classList.add("dim")},5000);
@@ -503,7 +502,7 @@ async function autoExposureCheck(){
  }catch(e){$("cameraModeStatus").textContent="AUTO: mode kamera bawaan"}
 }
 
-/* GPS DAN GEOCODING */
+/* GPS */
 function setGPSIndicator(level,label){
  const dot=$("gpsIndicator");
  dot.classList.remove("good","medium","poor","off");
@@ -541,17 +540,11 @@ function startGPS(){
 }
 function maybeLookupRoad(lat,lon,accuracy){
  if(accuracy>ROAD_ACCURACY_LIMIT){
-  if(!currentRoad||currentRoad==="Lokasi GPS belum tersedia"){
-   $("road").textContent="MENCARI NAMA JALAN...";
-  }
+  if(!currentRoad||currentRoad==="Lokasi GPS belum tersedia")$("road").textContent="MENCARI NAMA JALAN...";
   return;
  }
- if(!onlineVerified){
-  showCachedRoad(lat,lon);
-  return;
- }
- const moved=lastGeocodeLat===null||lastGeocodeLon===null||
-  distanceMeters(lat,lon,lastGeocodeLat,lastGeocodeLon)>150;
+ if(!onlineVerified){showCachedRoad(lat,lon);return}
+ const moved=lastGeocodeLat===null||lastGeocodeLon===null||distanceMeters(lat,lon,lastGeocodeLat,lastGeocodeLon)>150;
  const elapsed=Date.now()-lastGeocode;
  if(!moved&&elapsed<ROAD_LOOKUP_INTERVAL)return;
  if(elapsed<ROAD_LOOKUP_INTERVAL&&lastGeocode!==0)return;
@@ -577,17 +570,10 @@ async function lookupRoad(lat,lon){
   $("road").textContent=currentRoad;
   await saveRoadCache(lat,lon,currentRoad);
  }catch(e){
-  if(cached){
-   currentRoad=cached.road;
-   $("road").textContent=cached.road+" • CACHE";
-  }else if(!currentRoad||currentRoad==="Lokasi GPS belum tersedia"){
-   $("road").textContent="NAMA JALAN BELUM TERSEDIA";
-  }
+  if(cached){currentRoad=cached.road;$("road").textContent=cached.road+" • CACHE"}
+  else if(!currentRoad||currentRoad==="Lokasi GPS belum tersedia")$("road").textContent="NAMA JALAN BELUM TERSEDIA";
   console.warn("Reverse geocoding:",e);
- }finally{
-  clearTimeout(timer);
-  geocodeBusy=false;
- }
+ }finally{clearTimeout(timer);geocodeBusy=false}
 }
 
 /* PENYIMPANAN */
@@ -701,9 +687,8 @@ function renderCanvas(){
 }
 function startCanvasRenderer(){if(drawFrame)cancelAnimationFrame(drawFrame);renderCanvas()}
 
-/* MEDIA RECORDER - PERBAIKAN FINALISASI */
+/* MEDIA RECORDER */
 const RECORD_TIMESLICE=1000;
-
 function getMimeCandidates(){
  if(!window.MediaRecorder)return [];
  const candidates=[
@@ -714,9 +699,7 @@ function getMimeCandidates(){
   "video/webm;codecs=vp9",
   "video/webm"
  ];
- return candidates.filter((type,index)=>
-  candidates.indexOf(type)===index&&MediaRecorder.isTypeSupported(type)
- );
+ return candidates.filter((type,index)=>candidates.indexOf(type)===index&&MediaRecorder.isTypeSupported(type));
 }
 function getFormatFromMime(mime){
  const m=(mime||"").toLowerCase();
@@ -735,26 +718,16 @@ async function saveBlob(blob,mime){
  if(!extension)throw Error("Format rekaman tidak dikenali");
  const stamp=new Date().toISOString().replace(/[:.]/g,"-");
  const name="DASHCAM_"+stamp+"_"+(++segmentNo)+"."+extension;
-
  if(folderHandle){
   await makeRoomForBlob(blob.size);
   const file=await folderHandle.getFileHandle(name,{create:true});
   const writable=await file.createWritable();
-  try{
-   await writable.write(blob);
-   await writable.close();
-  }catch(e){
-   try{await writable.abort()}catch(ignore){}
-   throw e;
-  }
-  await refreshStorage();
-  toast("Video "+extension.toUpperCase()+" tersimpan");
-  return;
+  try{await writable.write(blob);await writable.close()}
+  catch(e){try{await writable.abort()}catch(ignore){}throw e}
+  await refreshStorage();toast("Video "+extension.toUpperCase()+" tersimpan");return;
  }
-
  const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;a.download=name;
+ const a=document.createElement("a");a.href=url;a.download=name;
  document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),120000);
  toast("Video "+extension.toUpperCase()+" disimpan");
@@ -767,18 +740,14 @@ function enqueueBlobSave(blob,mime){
  return saveQueue;
 }
 function resetRecordingUI(){
- $("recordBtn").classList.remove("active");
- $("recordBtn").textContent="●";
+ $("recordBtn").classList.remove("active");$("recordBtn").textContent="●";
  $("recordState").textContent="● READY TO RECORD";
  $("statusDot").classList.remove("rec");
  $("statusText").textContent=gpsWatch!==null?"GPS ACTIVE":"STANDBY";
 }
 function stopRecorderSafely(r){
  if(!r||r.state==="inactive")return;
- try{
-  if(r.state==="recording"){
-   try{r.requestData()}catch(e){}
-  }
+ try{if(r.state==="recording"){try{r.requestData()}catch(e){}}
   if(r.state!=="inactive")r.stop();
  }catch(e){console.warn("Stop recorder:",e)}
 }
@@ -786,19 +755,14 @@ function startSegment(){
  if(!recording||stopPromise)return;
  try{
   if(!canvasStream)canvasStream=canvas.captureStream(30);
-  const candidates=getMimeCandidates();
-  const attempts=[...candidates,null];
+  const candidates=getMimeCandidates(),attempts=[...candidates,null];
   let r=null,chosenMime="",started=false,lastError=null;
-
   for(const candidate of attempts){
    try{
     r=candidate?new MediaRecorder(canvasStream,{mimeType:candidate}):new MediaRecorder(canvasStream);
     chosenMime=r.mimeType||candidate||"";
     const chunks=[];
-
-    r.ondataavailable=e=>{
-     if(e.data&&e.data.size>0)chunks.push(e.data);
-    };
+    r.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks.push(e.data)};
     r.onerror=e=>{
      console.error("MediaRecorder error:",e);
      if(recording)stopRecordingUI("Terjadi kesalahan perekaman");
@@ -808,48 +772,27 @@ function startSegment(){
      const chunkMime=chunks.find(c=>c.type)?.type||"";
      const actualMime=r.mimeType||chunkMime||chosenMime;
      const validChunks=chunks.filter(c=>c.size>0);
-
      if(validChunks.length){
       const blob=new Blob(validChunks,{type:actualMime||"application/octet-stream"});
       enqueueBlobSave(blob,actualMime).then(()=>{
-       if(recording&&recorder===r){
-        recorder=null;
-        startSegment();
-       }
+       if(recording&&recorder===r){recorder=null;startSegment()}
       });
      }else{
       console.error("Segmen kosong:",r.mimeType);
-      if(recording&&recorder===r){
-       recorder=null;
-       stopRecordingUI("Data rekaman kosong");
-      }
+      if(recording&&recorder===r){recorder=null;stopRecordingUI("Data rekaman kosong")}
      }
     };
-
-    r.start(RECORD_TIMESLICE);
-    started=true;
-    recorder=r;
-    break;
-   }catch(e){
-    lastError=e;
-    try{if(r&&r.state!=="inactive")r.stop()}catch(ignore){}
-    r=null;
-   }
+    r.start(RECORD_TIMESLICE);started=true;recorder=r;break;
+   }catch(e){lastError=e;try{if(r&&r.state!=="inactive")r.stop()}catch(ignore){}r=null}
   }
-
   if(!started)throw lastError||Error("MediaRecorder tidak dapat dimulai");
-
   const format=getFormatFromMime(r.mimeType||chosenMime);
   $("recordState").textContent=format==="MP4"?"● RECORDING MP4":format==="WEBM"?"● RECORDING WEBM":"● RECORDING";
   console.log("Format rekaman:",r.mimeType);
-
   clearTimeout(segmentTimer);
   segmentTimer=setTimeout(()=>{
-   if(recording&&recorder===r&&r.state==="recording"){
-    stopRecorderSafely(r);
-   }
+   if(recording&&recorder===r&&r.state==="recording")stopRecorderSafely(r);
   },Number($("loopTime").value)*60000);
-
  }catch(e){
   console.error("Start segment:",e);
   stopRecordingUI("Gagal memulai rekaman: "+(e.message||"format tidak didukung"));
@@ -857,30 +800,21 @@ function startSegment(){
 }
 async function stopRecordingUI(message){
  if(stopPromise)return stopPromise;
- recording=false;
- clearTimeout(segmentTimer);
- clearInterval(durationTimer);
- const old=recorder;
- recorder=null;
-
+ recording=false;clearTimeout(segmentTimer);clearInterval(durationTimer);
+ stopLockScreenMonitor();
+ const old=recorder;recorder=null;
  stopPromise=(async()=>{
   try{
    if(old&&old.state!=="inactive"){
     await new Promise(resolve=>{
      const timeout=setTimeout(resolve,10000);
-     old.addEventListener("stop",()=>{
-      clearTimeout(timeout);
-      resolve();
-     },{once:true});
+     old.addEventListener("stop",()=>{clearTimeout(timeout);resolve()},{once:true});
      stopRecorderSafely(old);
     });
    }
-   await saveQueue;
-   resetRecordingUI();
+   await saveQueue;resetRecordingUI();
    if(message)toast(message);
-  }finally{
-   stopPromise=null;
-  }
+  }finally{stopPromise=null}
  })();
  return stopPromise;
 }
@@ -890,35 +824,91 @@ async function toggleRecording(){
   if(!stream?.active&&!await startCamera())return;
   if(!window.MediaRecorder||!canvas.captureStream){toast("Browser tidak mendukung perekaman Canvas");return}
   if(folderHandle&&!await hasFolderPermission()){toast("Izin folder belum aktif. Pilih ulang folder.");return}
-
   setCanvasResolution();
-  if(canvasStream){
-   canvasStream.getTracks().forEach(t=>t.stop());
-   canvasStream=null;
-  }
-
-  recording=true;
-  startTime=Date.now();
-  segmentNo=0;
-  saveQueue=Promise.resolve();
-
-  $("recordBtn").classList.add("active");
-  $("recordBtn").textContent="■";
-  $("recordState").textContent="● RECORDING";
-  $("statusDot").classList.add("rec");
-  $("statusText").textContent="RECORDING";
-  $("duration").textContent="00:00:00";
-
+  if(canvasStream){canvasStream.getTracks().forEach(t=>t.stop());canvasStream=null}
+  recording=true;startTime=Date.now();segmentNo=0;saveQueue=Promise.resolve();
+  $("recordBtn").classList.add("active");$("recordBtn").textContent="■";
+  $("recordState").textContent="● RECORDING";$("statusDot").classList.add("rec");
+  $("statusText").textContent="RECORDING";$("duration").textContent="00:00:00";
   startSegment();
-
+  startLockScreenMonitor();
   durationTimer=setInterval(()=>{
    if(recording)$("duration").textContent=fmt(Math.floor((Date.now()-startTime)/1000));
   },1000);
-
   revealHUD();
  }else{
   await stopRecordingUI("Rekaman dihentikan. Semua segmen sedang diselesaikan.");
  }
+}
+
+/* LOCK SCREEN / BACKGROUND MONITOR */
+function updateLockStatus(message,type){
+ if(!$("recordState"))return;
+ $("recordState").textContent=message;
+ $("statusDot").classList.toggle("rec",type==="rec");
+ if(type==="off")$("statusText").textContent="CAMERA LOST";
+ else if(type==="rec")$("statusText").textContent="RECORDING";
+ else $("statusText").textContent="CHECKING";
+}
+function checkLockRecording(){
+ if(!recording)return;
+ const track=stream?.getVideoTracks()[0];
+ const state=recorder?.state;
+ if(!track||track.readyState!=="live"||track.muted){
+  updateLockStatus("● KAMERA TERPUTUS","off");return;
+ }
+ if(state!=="recording"){
+  updateLockStatus("● REC TIDAK AKTIF","off");return;
+ }
+ if(document.hidden){
+  updateLockStatus("● BACKGROUND REC","rec");
+ }else{
+  const format=getFormatFromMime(recorder.mimeType);
+  updateLockStatus(format==="MP4"?"● RECORDING MP4":format==="WEBM"?"● RECORDING WEBM":"● RECORDING","rec");
+ }
+}
+function handleLockVisibility(){
+ savePreferences();
+ if(document.hidden){
+  backgroundSince=Date.now();
+  if(recording){console.log("Dashcam masuk background");checkLockRecording()}
+ }else{
+  backgroundSince=null;
+  handleLockResume();
+ }
+}
+function handleLockResume(){
+ if(!recording)return;
+ setTimeout(()=>{
+  checkLockRecording();
+  if(recorder&&recorder.state==="inactive")toast("PERINGATAN: Perekam sudah berhenti.");
+  if(stream&&stream.getVideoTracks()[0]?.readyState!=="live")toast("PERINGATAN: Kamera tidak aktif.");
+ },500);
+}
+function startLockScreenMonitor(){
+ stopLockScreenMonitor();
+ cameraTrackMonitor=stream?.getVideoTracks()[0]||null;
+ if(cameraTrackMonitor){
+  cameraTrackMonitor.addEventListener("ended",()=>{
+   if(recording){updateLockStatus("● KAMERA BERHENTI","off");toast("Kamera berhenti. Periksa rekaman.");}
+  });
+  cameraTrackMonitor.addEventListener("mute",()=>{
+   if(recording)updateLockStatus("● SINYAL KAMERA HILANG","off");
+  });
+  cameraTrackMonitor.addEventListener("unmute",()=>{if(recording)checkLockRecording()});
+ }
+ document.addEventListener("visibilitychange",handleLockVisibility);
+ window.addEventListener("pageshow",handleLockResume);
+ window.addEventListener("focus",handleLockResume);
+ lockMonitorTimer=setInterval(checkLockRecording,2000);
+ checkLockRecording();
+}
+function stopLockScreenMonitor(){
+ clearInterval(lockMonitorTimer);lockMonitorTimer=null;
+ document.removeEventListener("visibilitychange",handleLockVisibility);
+ window.removeEventListener("pageshow",handleLockResume);
+ window.removeEventListener("focus",handleLockResume);
+ cameraTrackMonitor=null;backgroundSince=null;
 }
 
 /* SETTINGS */
