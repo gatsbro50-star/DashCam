@@ -29,7 +29,7 @@ button,select{font:inherit}
  background:#000;
 }
 
-/* Rotasi video ketika HP portrait */
+/* Koreksi gambar kamera: balik atas-bawah */
 @media(orientation:portrait){
  #video.video-rotated{
   position:absolute;
@@ -39,7 +39,7 @@ button,select{font:inherit}
   height:100vw;
   max-width:none;
   max-height:none;
-  transform:translate(-50%,-50%) rotate(270deg);
+  transform:translate(-50%,-50%) rotate(270deg) scaleY(-1);
   transform-origin:center center;
   object-fit:cover;
  }
@@ -300,7 +300,6 @@ let cameraFacing="environment";
 let startTime=0,segmentTimer=null,durationTimer=null;
 let segmentNo=0,lastGeocode=0,dimTimer=null;
 
-/* ROTASI VIDEO 270 DERAJAT SAAT HP PORTRAIT */
 function fitCameraOrientation(){
  const video=$("video");
  const portrait=window.matchMedia("(orientation: portrait)").matches;
