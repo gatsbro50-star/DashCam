@@ -164,6 +164,7 @@ button,select{font:inherit}
  color:#031a14;font-weight:900;font-size:13px;
  letter-spacing:1px;box-shadow:0 8px 30px #16c99444;
 }
+.start-button:disabled{opacity:.65}
 .start-hint{font-size:9px;color:#aab9c9;margin-top:13px;line-height:1.6}
 
 /* ANIMASI MOBIL GPS */
@@ -187,9 +188,7 @@ button,select{font:inherit}
 .car-light{fill:#00eaff;filter:drop-shadow(0 0 3px #00eaff)}
 
 /* MODE TAMPILAN */
-body.mode-night{
- background:#02050a;color:#dcecff;
-}
+body.mode-night{background:#02050a;color:#dcecff}
 body.mode-night .glass{background:#050b13b8;border-color:#31516a88}
 body.mode-night .speed-number{color:#d8f5ff}
 body.mode-day .glass{background:#182b3dbb;border-color:#ffffff65}
@@ -239,7 +238,6 @@ body.mode-day .controls{border-color:#ffffff65}
    <div class="location glass" id="road">Mencari lokasi GPS...</div>
   </div>
 
-  <!-- MOBIL KECIL DAN JALUR CYAN -->
   <div class="car-widget">
    <svg viewBox="0 0 100 100" aria-label="Animasi mobil GPS">
     <path class="route-line" d="M50 95 L50 70 L38 58 L38 38 L50 25 L50 5"/>
@@ -389,6 +387,7 @@ let drawFrame=null;
 let currentRoad="Lokasi GPS belum tersedia";
 let currentSpeed=0;
 let displayMode="auto";
+let starting=false;
 
 function wait(ms){
  return new Promise(resolve=>setTimeout(resolve,ms));
@@ -398,16 +397,20 @@ function toast(message){
  $("toast").textContent=message;
  $("toast").style.display="block";
  clearTimeout(toast.timer);
- toast.timer=setTimeout(()=>{$("toast").style.display="none"},2600);
+ toast.timer=setTimeout(()=>{
+  $("toast").style.display="none";
+ },3000);
 }
 
-/* AKTIVASI */
+/* AKTIVASI DASHCAM */
 async function startDashcam(){
- if(dashcamStarted)return;
+ if(dashcamStarted||starting)return;
 
+ starting=true;
  $("startButton").disabled=true;
  $("startButton").textContent="MENGAKTIFKAN...";
 
+ // Fullscreen dan landscape tidak boleh menggagalkan aktivasi kamera.
  try{
   if(!document.fullscreenElement&&document.documentElement.requestFullscreen){
    await document.documentElement.requestFullscreen();
@@ -415,24 +418,34 @@ async function startDashcam(){
  }catch(e){}
 
  try{
-  if(screen.orientation?.lock)await screen.orientation.lock("landscape");
+  if(screen.orientation&&screen.orientation.lock){
+   await screen.orientation.lock("landscape");
+  }
  }catch(e){}
 
- await wait(400);
+ await wait(300);
 
  const ok=await startCamera();
- if(!ok)return;
 
- await wait(500);
- fitCameraOrientation();
- await wait(500);
+ if(!ok){
+  starting=false;
+  $("startButton").disabled=false;
+  $("startButton").textContent="COBA LAGI";
+  return;
+ }
+
+ await wait(300);
  fitCameraOrientation();
 
  dashcamStarted=true;
+ starting=false;
+
  $("startScreen").style.display="none";
+
  startGPS();
  startCanvasRenderer();
  revealHUD();
+
  toast("DASHCAM AKTIF");
 }
 
@@ -440,6 +453,7 @@ async function startDashcam(){
 function fitCameraOrientation(){
  const video=$("video");
  const app=$("app");
+
  if(!video.videoWidth||!video.videoHeight)return;
 
  const rect=app.getBoundingClientRect();
@@ -447,20 +461,29 @@ function fitCameraOrientation(){
 
  const screenRatio=rect.width/rect.height;
  const videoRatio=video.videoWidth/video.videoHeight;
- video.classList.toggle("video-rotated",screenRatio>1&&videoRatio<1);
+
+ video.classList.toggle(
+  "video-rotated",
+  screenRatio>1&&videoRatio<1
+ );
 }
 
 $("video").addEventListener("loadedmetadata",fitCameraOrientation);
 $("video").addEventListener("resize",fitCameraOrientation);
-window.addEventListener("resize",()=>requestAnimationFrame(fitCameraOrientation));
+
+window.addEventListener("resize",()=>{
+ requestAnimationFrame(fitCameraOrientation);
+});
+
 window.addEventListener("orientationchange",()=>{
  setTimeout(fitCameraOrientation,300);
  setTimeout(fitCameraOrientation,1000);
 });
 
-/* AUTO DIM - HANYA TOMBOL */
+/* AUTO DIM */
 function revealHUD(){
  const controls=$("controls");
+
  controls.classList.remove("dim");
  clearTimeout(dimTimer);
 
@@ -470,6 +493,7 @@ function revealHUD(){
   }
  },5000);
 }
+
 document.addEventListener("pointerdown",revealHUD);
 
 /* JAM DAN TANGGAL */
@@ -486,6 +510,7 @@ function clockUpdate(){
  $("weekday").textContent=
   d.toLocaleDateString("id-ID",{weekday:"long"});
 }
+
 setInterval(clockUpdate,1000);
 clockUpdate();
 
@@ -511,7 +536,10 @@ function applyDisplayMode(){
   active=(h>=6&&h<18)?"day":"night";
  }
 
- document.body.classList.remove("mode-day","mode-night","mode-auto");
+ document.body.classList.remove(
+  "mode-day","mode-night","mode-auto"
+ );
+
  document.body.classList.add("mode-"+active);
  $("displayMode").value=displayMode;
 }
@@ -519,16 +547,22 @@ function applyDisplayMode(){
 setInterval(()=>{
  if(displayMode==="auto")applyDisplayMode();
 },60000);
+
 applyDisplayMode();
 
 /* FULLSCREEN DAN LANDSCAPE */
 async function lockLandscape(){
  try{
-  if(screen.orientation?.lock)await screen.orientation.lock("landscape");
- }catch(e){}
+  if(screen.orientation&&screen.orientation.lock){
+   await screen.orientation.lock("landscape");
+  }
+  toast("Landscape mode aktif");
+ }catch(e){
+  toast("Landscape lock tidak didukung browser");
+ }
+
  await wait(300);
  fitCameraOrientation();
- toast("Landscape mode aktif");
 }
 
 async function toggleFullscreen(){
@@ -538,6 +572,7 @@ async function toggleFullscreen(){
   }else{
    await document.exitFullscreen();
   }
+
   await wait(300);
   fitCameraOrientation();
  }catch(e){
@@ -547,60 +582,134 @@ async function toggleFullscreen(){
 
 /* KAMERA */
 async function startCamera(){
- try{
-  if(!navigator.mediaDevices?.getUserMedia){
-   throw new Error("Kamera memerlukan HTTPS dan browser yang mendukung");
-  }
+ let newStream=null;
 
-  if(stream){
-   stream.getTracks().forEach(t=>t.stop());
-   stream=null;
+ try{
+  if(!navigator.mediaDevices||
+     !navigator.mediaDevices.getUserMedia){
+   throw new Error("Kamera memerlukan HTTPS dan browser yang mendukung");
   }
 
   const q=Number($("quality").value);
 
-  stream=await navigator.mediaDevices.getUserMedia({
+  const constraints={
    audio:false,
    video:{
-    facingMode:cameraFacing,
+    facingMode:{ideal:cameraFacing},
     width:{ideal:q===480?640:q===720?1280:1920},
     height:{ideal:q===480?480:q===720?720:1080}
    }
+  };
+
+  newStream=await navigator.mediaDevices.getUserMedia(constraints);
+
+  const video=$("video");
+  const oldStream=stream;
+
+  video.srcObject=newStream;
+
+  await video.play();
+
+  await new Promise((resolve,reject)=>{
+   if(video.readyState>=1&&video.videoWidth){
+    resolve();
+    return;
+   }
+
+   const timeout=setTimeout(()=>{
+    reject(new Error("Kamera tidak mengirim gambar. Coba ulangi."));
+   },10000);
+
+   video.addEventListener("loadedmetadata",()=>{
+    clearTimeout(timeout);
+    resolve();
+   },{once:true});
   });
 
-  $("video").srcObject=stream;
-  await $("video").play();
+  if(!video.videoWidth){
+   throw new Error("Ukuran video kamera tidak terbaca");
+  }
+
+  stream=newStream;
+
+  // Kamera lama baru dimatikan setelah kamera baru berhasil.
+  if(oldStream&&oldStream!==newStream){
+   oldStream.getTracks().forEach(t=>t.stop());
+  }
+
   $("qualityLabel").textContent=q+"P";
-
-  await new Promise(resolve=>{
-   if($("video").readyState>=1)resolve();
-   else $("video").addEventListener("loadedmetadata",resolve,{once:true});
-  });
 
   fitCameraOrientation();
   setTimeout(fitCameraOrientation,500);
-  setTimeout(fitCameraOrientation,1200);
 
   return true;
+
  }catch(e){
-  toast("Kamera: "+e.message);
-  $("startButton").disabled=false;
-  $("startButton").textContent="COBA LAGI";
+  if(newStream){
+   newStream.getTracks().forEach(t=>t.stop());
+  }
+
+  const video=$("video");
+
+  // Jika kamera baru gagal, pertahankan kamera lama bila masih aktif.
+  if(stream&&stream.active){
+   video.srcObject=stream;
+  }else{
+   stream=null;
+   video.srcObject=null;
+  }
+
+  let message=e.message||"Gagal membuka kamera";
+
+  if(e.name==="NotAllowedError"||e.name==="PermissionDeniedError"){
+   message="Izin kamera ditolak. Izinkan kamera di Chrome.";
+  }else if(e.name==="NotFoundError"){
+   message="Kamera tidak ditemukan.";
+  }else if(e.name==="NotReadableError"){
+   message="Kamera sedang digunakan aplikasi lain.";
+  }else if(e.name==="OverconstrainedError"){
+   message="Resolusi kamera tidak didukung. Coba kualitas lain.";
+  }
+
+  toast("Kamera: "+message);
   return false;
  }
 }
 
 async function switchCamera(){
- if(recording)return toast("Stop rekaman dahulu");
+ if(recording){
+  toast("Stop rekaman dahulu");
+  return;
+ }
+
+ const previous=cameraFacing;
  cameraFacing=cameraFacing==="environment"?"user":"environment";
+
  $("cameraMode").value=cameraFacing;
- await startCamera();
+
+ const ok=await startCamera();
+
+ if(!ok){
+  cameraFacing=previous;
+  $("cameraMode").value=previous;
+ }
 }
 
 async function applySettings(){
- if(recording)return toast("Stop rekaman dahulu");
+ if(recording){
+  toast("Stop rekaman dahulu");
+  return;
+ }
+
+ const previous=cameraFacing;
  cameraFacing=$("cameraMode").value;
- await startCamera();
+
+ const ok=await startCamera();
+
+ if(!ok){
+  cameraFacing=previous;
+  $("cameraMode").value=previous;
+ }
 }
 
 $("cameraMode").addEventListener("change",applySettings);
@@ -610,13 +719,21 @@ $("quality").addEventListener("change",applySettings);
 function startGPS(){
  if(!navigator.geolocation){
   $("gpsLabel").textContent="GPS NOT AVAILABLE";
+  $("gpsSetting").textContent="Unavailable";
   return;
  }
 
- if(gpsWatch!==null)navigator.geolocation.clearWatch(gpsWatch);
+ if(gpsWatch!==null){
+  navigator.geolocation.clearWatch(gpsWatch);
+  gpsWatch=null;
+ }
+
+ $("gpsLabel").textContent="GPS CONNECTING";
+ $("gpsSetting").textContent="Connecting";
 
  gpsWatch=navigator.geolocation.watchPosition(async pos=>{
   const c=pos.coords;
+
   currentSpeed=c.speed==null?0:Math.round(c.speed*3.6);
 
   $("speed").textContent=currentSpeed;
@@ -626,29 +743,47 @@ function startGPS(){
 
   if(Date.now()-lastGeocode>15000){
    lastGeocode=Date.now();
+
    try{
-    const url="https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+
-      c.latitude+"&lon="+c.longitude;
+    const url=
+     "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+
+     encodeURIComponent(c.latitude)+
+     "&lon="+encodeURIComponent(c.longitude);
 
     const r=await fetch(url);
+
     if(!r.ok)throw new Error("Geocoding gagal");
+
     const j=await r.json();
     const a=j.address||{};
 
     currentRoad=[
-     a.road||a.pedestrian||a.suburb||"Lokasi terdeteksi",
+     a.road||a.pedestrian||a.footway||a.suburb||"Lokasi terdeteksi",
      a.city||a.town||a.village||a.county||""
     ].filter(Boolean).join(", ");
 
     $("road").textContent=currentRoad;
+
    }catch(e){
-    currentRoad="GPS aktif - nama jalan belum tersedia";
-    $("road").textContent=currentRoad;
+    // Jangan menghapus nama jalan terakhir jika pencarian gagal.
+    if(currentRoad==="Lokasi GPS belum tersedia"){
+     $("road").textContent="GPS aktif - nama jalan belum tersedia";
+    }
    }
   }
- },()=>{
+
+ },err=>{
   $("gpsLabel").textContent="GPS UNAVAILABLE";
   $("gpsSetting").textContent="Unavailable";
+
+  if(err.code===1){
+   $("road").textContent="Izin lokasi belum diberikan";
+  }else if(err.code===2){
+   $("road").textContent="Lokasi GPS tidak tersedia";
+  }else{
+   $("road").textContent="Menunggu sinyal GPS";
+  }
+
  },{
   enableHighAccuracy:true,
   maximumAge:1000,
@@ -664,9 +799,16 @@ async function chooseStorage(){
  }
 
  try{
-  folderHandle=await window.showDirectoryPicker({mode:"readwrite"});
+  folderHandle=await window.showDirectoryPicker({
+   mode:"readwrite"
+  });
+
   toast("Folder penyimpanan dipilih");
- }catch(e){}
+ }catch(e){
+  if(e.name!=="AbortError"){
+   toast("Folder tidak dapat dipilih");
+  }
+ }
 }
 
 /* CANVAS WATERMARK */
@@ -678,10 +820,13 @@ canvas.height=720;
 
 function drawCoverVideo(){
  const video=$("video");
+
  if(!video.videoWidth||!video.videoHeight)return;
 
- const cw=canvas.width,ch=canvas.height;
- const vw=video.videoWidth,vh=video.videoHeight;
+ const cw=canvas.width;
+ const ch=canvas.height;
+ const vw=video.videoWidth;
+ const vh=video.videoHeight;
 
  ctx.save();
  ctx.fillStyle="#000";
@@ -699,12 +844,21 @@ function drawCoverVideo(){
   const dh=vh*scale;
 
   ctx.drawImage(video,-dw/2,-dh/2,dw,dh);
+
  }else{
   const scale=Math.max(cw/vw,ch/vh);
   const dw=vw*scale;
   const dh=vh*scale;
-  ctx.drawImage(video,(cw-dw)/2,(ch-dh)/2,dw,dh);
+
+  ctx.drawImage(
+   video,
+   (cw-dw)/2,
+   (ch-dh)/2,
+   dw,
+   dh
+  );
  }
+
  ctx.restore();
 }
 
@@ -714,12 +868,23 @@ function drawWatermark(){
  const d=new Date();
  const p=n=>String(n).padStart(2,"0");
 
- const time=p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
- const date=p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear();
- const recTime=recording?fmt(Math.floor((Date.now()-startTime)/1000)):"00:00:00";
+ const time=
+  p(d.getHours())+":"+
+  p(d.getMinutes())+":"+
+  p(d.getSeconds());
 
- // Panel bawah kiri
+ const date=
+  p(d.getDate())+"/"+
+  p(d.getMonth()+1)+"/"+
+  d.getFullYear();
+
+ const recTime=recording
+  ?fmt(Math.floor((Date.now()-startTime)/1000))
+  :"00:00:00";
+
  ctx.save();
+
+ // Panel bawah kiri.
  ctx.fillStyle="rgba(0,0,0,.55)";
  roundedRect(ctx,22,h-103,490,78,13);
  ctx.fill();
@@ -741,7 +906,7 @@ function drawWatermark(){
  ctx.fillStyle="#d5e4ef";
  ctx.fillText(date,190,h-40);
 
- // Panel kanan bawah untuk nama jalan
+ // Panel kanan bawah untuk nama jalan.
  ctx.fillStyle="rgba(0,0,0,.55)";
  roundedRect(ctx,w-465,h-103,443,78,13);
  ctx.fill();
@@ -771,10 +936,13 @@ function roundedRect(c,x,y,w,h,r){
 
 function fitText(textValue,c,size,maxWidth){
  c.font="bold "+size+"px Arial";
+
  let t=textValue||"GPS belum tersedia";
+
  while(c.measureText(t).width>maxWidth&&t.length>4){
   t=t.slice(0,-4)+"...";
  }
+
  return t;
 }
 
@@ -786,50 +954,97 @@ function renderCanvas(){
 
  drawCoverVideo();
 
- if(recording)drawWatermark();
+ if(recording){
+  drawWatermark();
+ }
 
  drawFrame=requestAnimationFrame(renderCanvas);
 }
 
 function startCanvasRenderer(){
- if(drawFrame)cancelAnimationFrame(drawFrame);
+ if(drawFrame){
+  cancelAnimationFrame(drawFrame);
+ }
+
  renderCanvas();
 }
 
 /* MEDIA RECORDER */
 function getMime(){
- return [
+ if(!window.MediaRecorder)return "";
+
+ const types=[
   "video/webm;codecs=vp9",
   "video/webm;codecs=vp8",
   "video/webm"
- ].find(t=>MediaRecorder.isTypeSupported(t))||"";
+ ];
+
+ return types.find(t=>MediaRecorder.isTypeSupported(t))||"";
 }
 
 async function saveBlob(blob){
  if(!blob||!blob.size)return;
 
- const name="DASHCAM_"+
+ const name=
+  "DASHCAM_"+
   new Date().toISOString().replace(/[:.]/g,"-")+
   "_"+(++segmentNo)+".webm";
 
+ // Simpan ke folder pilihan jika browser mendukung.
  if(folderHandle){
   try{
-   const f=await folderHandle.getFileHandle(name,{create:true});
+   const f=await folderHandle.getFileHandle(name,{
+    create:true
+   });
+
    const w=await f.createWritable();
    await w.write(blob);
    await w.close();
+
    return;
-  }catch(e){}
+
+  }catch(e){
+   toast("Gagal simpan ke folder, memakai unduhan biasa");
+  }
  }
 
+ // Fallback: unduh file WebM.
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");
+
  a.href=url;
  a.download=name;
+
  document.body.appendChild(a);
  a.click();
  a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),30000);
+
+ setTimeout(()=>{
+  URL.revokeObjectURL(url);
+ },60000);
+}
+
+function resetRecordingUI(){
+ $("recordBtn").classList.remove("active");
+ $("recordBtn").textContent="●";
+ $("recordState").textContent="● READY TO RECORD";
+ $("statusDot").classList.remove("rec");
+ $("statusText").textContent=gpsWatch!==null?"GPS ACTIVE":"STANDBY";
+}
+
+function stopRecordingUI(message){
+ recording=false;
+
+ clearTimeout(segmentTimer);
+ clearInterval(durationTimer);
+
+ if(recorder&&recorder.state!=="inactive"){
+  try{recorder.stop()}catch(e){}
+ }
+
+ resetRecordingUI();
+
+ if(message)toast(message);
 }
 
 function startSegment(){
@@ -841,50 +1056,75 @@ function startSegment(){
   }
 
   const type=getMime();
+
+  const options=type?{mimeType:type}:{};
+
   const currentRecorder=new MediaRecorder(
-   canvasStream,type?{mimeType:type}:undefined
+   canvasStream,
+   options
   );
 
   recorder=currentRecorder;
+
   const chunks=[];
 
   currentRecorder.ondataavailable=e=>{
-   if(e.data&&e.data.size)chunks.push(e.data);
+   if(e.data&&e.data.size){
+    chunks.push(e.data);
+   }
   };
 
-  currentRecorder.onstop=()=>{
+  currentRecorder.onerror=e=>{
+   stopRecordingUI("Terjadi kesalahan saat merekam");
+  };
+
+  currentRecorder.onstop=async()=>{
    const blob=new Blob(chunks,{
     type:currentRecorder.mimeType||"video/webm"
    });
-   saveBlob(blob);
+
+   await saveBlob(blob);
+
+   // Segmen berikutnya dimulai setelah segmen lama selesai disimpan.
+   if(recording){
+    startSegment();
+   }
   };
 
   currentRecorder.start(1000);
 
+  clearTimeout(segmentTimer);
+
   segmentTimer=setTimeout(()=>{
-   if(recording){
-    currentRecorder.stop();
-    startSegment();
+   if(recording&&currentRecorder.state==="recording"){
+    try{
+     currentRecorder.stop();
+    }catch(e){
+     stopRecordingUI("Gagal mengganti segmen rekaman");
+    }
    }
   },Number($("loopTime").value)*60000);
 
  }catch(e){
-  toast("Gagal memulai rekaman: "+e.message);
-  recording=false;
+  stopRecordingUI("Gagal memulai rekaman: "+e.message);
  }
 }
 
 async function toggleRecording(){
  if(!recording){
-  if(!dashcamStarted)return toast("Aktifkan Dashcam dahulu");
+  if(!dashcamStarted){
+   toast("Aktifkan Dashcam dahulu");
+   return;
+  }
 
-  if(!stream){
+  if(!stream||!stream.active){
    const ok=await startCamera();
    if(!ok)return;
   }
 
   if(!window.MediaRecorder||!canvas.captureStream){
-   return toast("Browser tidak mendukung perekaman Canvas");
+   toast("Browser tidak mendukung perekaman Canvas");
+   return;
   }
 
   recording=true;
@@ -897,31 +1137,21 @@ async function toggleRecording(){
   $("statusDot").classList.add("rec");
   $("statusText").textContent="RECORDING";
 
+  $("duration").textContent="00:00:00";
+
   startSegment();
 
   durationTimer=setInterval(()=>{
-   $("duration").textContent=fmt(Math.floor((Date.now()-startTime)/1000));
+   if(recording){
+    $("duration").textContent=
+     fmt(Math.floor((Date.now()-startTime)/1000));
+   }
   },1000);
 
   revealHUD();
 
  }else{
-  recording=false;
-
-  clearTimeout(segmentTimer);
-  clearInterval(durationTimer);
-
-  if(recorder&&recorder.state!=="inactive"){
-   recorder.stop();
-  }
-
-  $("recordBtn").classList.remove("active");
-  $("recordBtn").textContent="●";
-  $("recordState").textContent="● READY TO RECORD";
-  $("statusDot").classList.remove("rec");
-  $("statusText").textContent="GPS ACTIVE";
-
-  toast("Rekaman dihentikan");
+  stopRecordingUI("Rekaman dihentikan");
  }
 }
 
@@ -937,7 +1167,9 @@ function closeSettings(){
  revealHUD();
 }
 
-startGPS();
+/* IZIN DAN STATUS AWAL */
+$("gpsLabel").textContent="GPS MENUNGGU AKTIVASI";
+$("gpsSetting").textContent="Waiting";
 </script>
 </body>
 </html>
