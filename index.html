@@ -40,7 +40,12 @@ button,select{font:inherit}button{cursor:pointer}
 .bottom-left{display:flex;flex-direction:column;gap:3px}
 .record-state{font-size:8px;letter-spacing:.7px;font-weight:bold;color:#ff6478}
 .duration{font-size:15px;font-weight:800}
-.road-status{font-size:7px;color:#c6d5e4}
+.road-status{font-size:7px;color:#c6d5e4;display:flex;align-items:center;gap:5px}
+.gps-indicator{width:6px;height:6px;display:inline-block;flex:none;border-radius:50%;background:#ffc247;box-shadow:0 0 5px currentColor}
+.gps-indicator.good{background:#35e8a2;color:#35e8a2}
+.gps-indicator.medium{background:#ffc247;color:#ffc247}
+.gps-indicator.poor{background:#ff405c;color:#ff405c}
+.gps-indicator.off{background:#7b8794;color:#7b8794}
 .controls{display:flex;align-items:center;gap:4px;padding:4px;border-radius:11px;transition:opacity .4s}
 .control{width:28px;height:28px;border-radius:8px;color:#fff;background:#101923aa;border:1px solid #ffffff35;font-size:12px;display:grid;place-items:center;padding:0}
 .record-button{width:33px;height:33px;border-radius:50%;border:2px solid #ffffffcc;background:#ff405c}
@@ -105,7 +110,7 @@ button,select{font:inherit}button{cursor:pointer}
   <div class="bottom-left">
    <div class="record-state" id="recordState">● READY TO RECORD</div>
    <div class="duration" id="duration">00:00:00</div>
-   <div class="road-status" id="gpsLabel">GPS MENUNGGU</div>
+   <div class="road-status"><span class="gps-indicator off" id="gpsIndicator"></span><span id="gpsLabel">GPS MENUNGGU</span></div>
    <div class="road-status" id="netLabel">INTERNET MEMERIKSA...</div>
   </div>
   <div class="controls glass" id="controls">
@@ -176,6 +181,10 @@ let currentLat=null,currentLon=null,lastGeocodeLat=null,lastGeocodeLon=null;
 let onlineVerified=false,networkCheckBusy=false,networkTimer=null;
 let gpsAccuracy=null,geocodeBusy=false;
 let lastAutoTarget=null;
+
+/* GPS: ambang akurasi untuk pencarian nama jalan */
+const ROAD_ACCURACY_LIMIT=50;
+const ROAD_LOOKUP_INTERVAL=60000;
 
 function toast(message){
  $("toast").textContent=message;
@@ -298,7 +307,10 @@ async function showCachedRoad(lat,lon){
   $("road").textContent=item.road+" • CACHE";
   return true;
  }
- $("road").textContent="OFFLINE • JALAN BELUM TERSIMPAN";
+ /* Jangan hapus nama jalan valid yang sudah tampil */
+ if(!currentRoad||currentRoad==="Lokasi GPS belum tersedia"){
+  $("road").textContent="MENCARI NAMA JALAN...";
+ }
  return false;
 }
 
@@ -334,10 +346,9 @@ async function checkInternet(){
  try{
   if(!navigator.onLine)throw Error("Perangkat melaporkan offline");
   const url="https://www.gstatic.com/generate_204?check="+Date.now();
-  const response=await fetch(url,{method:"GET",cache:"no-store",mode:"no-cors",signal:controller.signal});
-  ok=!!response;
+  await fetch(url,{method:"GET",cache:"no-store",mode:"no-cors",signal:controller.signal});
+  ok=true;
  }catch(e){
-  // Fallback ke endpoint ringan lain bila endpoint pertama tidak dapat dijangkau.
   try{
    const fallback=new AbortController();
    const t=setTimeout(()=>fallback.abort(),4500);
@@ -359,7 +370,10 @@ function startNetworkMonitor(){
  clearInterval(networkTimer);
  networkTimer=setInterval(checkInternet,10000);
  window.addEventListener("online",checkInternet);
- window.addEventListener("offline",()=>{setNetworkState("offline");if(currentLat!==null)showCachedRoad(currentLat,currentLon)});
+ window.addEventListener("offline",()=>{
+  setNetworkState("offline");
+  if(currentLat!==null)showCachedRoad(currentLat,currentLon);
+ });
 }
 
 /* JAM */
@@ -491,47 +505,73 @@ async function autoExposureCheck(){
 }
 
 /* GPS DAN GEOCODING */
+function setGPSIndicator(level,label){
+ const dot=$("gpsIndicator");
+ dot.classList.remove("good","medium","poor","off");
+ dot.classList.add(level);
+ $("gpsLabel").textContent=label;
+}
 function startGPS(){
- if(!navigator.geolocation){$("gpsLabel").textContent="GPS TIDAK TERSEDIA";$("gpsSetting").textContent="Unavailable";return}
+ if(!navigator.geolocation){
+  setGPSIndicator("off","GPS TIDAK TERSEDIA");
+  $("gpsSetting").textContent="Unavailable";return;
+ }
  if(gpsWatch!==null)navigator.geolocation.clearWatch(gpsWatch);
- $("gpsLabel").textContent="GPS MENCARI";$("gpsSetting").textContent="Connecting";
+ setGPSIndicator("medium","GPS MENCARI");
+ $("gpsSetting").textContent="Connecting";
  gpsWatch=navigator.geolocation.watchPosition(pos=>{
-  const c=pos.coords;currentLat=c.latitude;currentLon=c.longitude;gpsAccuracy=c.accuracy;
+  const c=pos.coords;
+  currentLat=c.latitude;currentLon=c.longitude;gpsAccuracy=c.accuracy;
   $("speed").textContent=c.speed==null?0:Math.max(0,Math.round(c.speed*3.6));
-  $("gpsLabel").textContent="GPS AKTIF ±"+Math.round(c.accuracy)+" M";
   $("gpsSetting").textContent="Connected";
   $("gpsAccuracy").textContent="±"+Math.round(c.accuracy)+" meter";
+
+  /* Indikator kecil, tanpa angka akurasi pada HUD */
+  if(c.accuracy<=25)setGPSIndicator("good","GPS AKTIF");
+  else if(c.accuracy<=80)setGPSIndicator("medium","GPS AKTIF");
+  else setGPSIndicator("poor","GPS MENCARI POSISI");
+
   if(!recording)$("statusText").textContent="GPS ACTIVE";
   maybeLookupRoad(c.latitude,c.longitude,c.accuracy);
  },err=>{
-  $("gpsLabel").textContent="GPS TIDAK TERSEDIA";$("gpsSetting").textContent="Unavailable";
+  setGPSIndicator("off","GPS TIDAK TERSEDIA");
+  $("gpsSetting").textContent="Unavailable";
   $("gpsAccuracy").textContent="Tidak tersedia";
-  $("road").textContent=err.code===1?"Izin lokasi belum diberikan":err.code===2?"Lokasi GPS tidak tersedia":"Menunggu sinyal GPS";
+  if(err.code===1)$("road").textContent="Izin lokasi belum diberikan";
+  else if(!currentRoad||currentRoad==="Lokasi GPS belum tersedia")$("road").textContent="Menunggu sinyal GPS";
  },{
   enableHighAccuracy:true,maximumAge:2000,timeout:20000
  });
 }
 function maybeLookupRoad(lat,lon,accuracy){
- if(accuracy>80){
-  $("road").textContent="GPS KURANG AKURAT • ±"+Math.round(accuracy)+" M";
+ /* Akurasi buruk: pertahankan nama jalan sebelumnya */
+ if(accuracy>ROAD_ACCURACY_LIMIT){
+  if(!currentRoad||currentRoad==="Lokasi GPS belum tersedia"){
+   $("road").textContent="MENCARI NAMA JALAN...";
+  }
   return;
  }
- if(!onlineVerified){showCachedRoad(lat,lon);return}
- const moved=lastGeocodeLat===null||lastGeocodeLon===null||distanceMeters(lat,lon,lastGeocodeLat,lastGeocodeLon)>150;
+ if(!onlineVerified){
+  showCachedRoad(lat,lon);
+  return;
+ }
+ const moved=lastGeocodeLat===null||lastGeocodeLon===null||
+  distanceMeters(lat,lon,lastGeocodeLat,lastGeocodeLon)>150;
  const elapsed=Date.now()-lastGeocode;
- if(!moved&&elapsed<60000)return;
- if(elapsed<60000&&lastGeocode!==0)return;
+ if(!moved&&elapsed<ROAD_LOOKUP_INTERVAL)return;
+ if(elapsed<ROAD_LOOKUP_INTERVAL&&lastGeocode!==0)return;
  lookupRoad(lat,lon);
 }
 async function lookupRoad(lat,lon){
  if(geocodeBusy||!onlineVerified)return;
  geocodeBusy=true;lastGeocode=Date.now();lastGeocodeLat=lat;lastGeocodeLon=lon;
  const cached=await findCachedRoad(lat,lon);
+ let timer=null;
  try{
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
+  const controller=new AbortController();
+  timer=setTimeout(()=>controller.abort(),9000);
   const url="https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+encodeURIComponent(lat)+"&lon="+encodeURIComponent(lon)+"&zoom=18&addressdetails=1&accept-language=id";
   const response=await fetch(url,{signal:controller.signal,headers:{"Accept":"application/json"}});
-  clearTimeout(timer);
   if(!response.ok)throw Error("Layanan peta HTTP "+response.status);
   const result=await response.json(),a=result.address||{};
   const road=a.road||a.residential||a.pedestrian||a.footway||a.path||a.cycleway||a.service||a.track||a.unclassified||a.tertiary||a.secondary||a.primary||a.living_street||"";
@@ -542,10 +582,17 @@ async function lookupRoad(lat,lon){
   $("road").textContent=currentRoad;
   await saveRoadCache(lat,lon,currentRoad);
  }catch(e){
-  if(cached){currentRoad=cached.road;$("road").textContent=cached.road+" • CACHE"}
-  else $("road").textContent="ONLINE • NAMA JALAN TIDAK TERSEDIA";
+  if(cached){
+   currentRoad=cached.road;
+   $("road").textContent=cached.road+" • CACHE";
+  }else if(!currentRoad||currentRoad==="Lokasi GPS belum tersedia"){
+   $("road").textContent="NAMA JALAN BELUM TERSEDIA";
+  }
   console.warn("Reverse geocoding:",e);
- }finally{geocodeBusy=false}
+ }finally{
+  clearTimeout(timer);
+  geocodeBusy=false;
+ }
 }
 
 /* PENYIMPANAN */
