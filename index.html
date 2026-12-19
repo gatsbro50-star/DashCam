@@ -24,139 +24,179 @@ button,select{font:inherit}
  object-fit:cover;background:#000;
 }
 #video.video-rotated{
- position:absolute;
- left:50%;top:50%;
+ position:absolute;left:50%;top:50%;
  width:100dvh;height:100dvw;
  transform:translate(-50%,-50%) rotate(-90deg);
- transform-origin:center center;
  object-fit:cover;
 }
 .shade{
  position:absolute;inset:0;pointer-events:none;
- background:linear-gradient(180deg,#0009,transparent 25%,transparent 65%,#000b);
+ background:linear-gradient(180deg,#0008,transparent 25%,transparent 70%,#0009);
 }
 .hud{
  position:absolute;inset:0;display:flex;
  flex-direction:column;justify-content:space-between;
- padding:15px 19px;transition:opacity .5s;
+ padding:12px 15px;pointer-events:none;
 }
-.hud.dim{opacity:.16}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.brand{display:flex;align-items:center;gap:9px}
+.hud>*{pointer-events:auto}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+.brand{display:flex;align-items:center;gap:8px}
 .logo{
- width:34px;height:34px;border-radius:10px;
+ width:29px;height:29px;border-radius:9px;
  display:grid;place-items:center;background:#ffffff20;
- border:1px solid #ffffff45;font-weight:900;
+ border:1px solid #ffffff45;font-weight:900;font-size:13px;
 }
-.brand-name{font-size:14px;font-weight:900;letter-spacing:2px}
-.brand-sub{font-size:8px;letter-spacing:2px;color:#c4d1dc;margin-top:3px}
+.brand-name{font-size:12px;font-weight:900;letter-spacing:1.8px}
+.brand-sub{font-size:7px;letter-spacing:1.5px;color:#c4d1dc;margin-top:3px}
 .glass{
- background:#10192388;border:1px solid #ffffff30;
- backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+ background:#10192399;border:1px solid #ffffff27;
+ backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
 }
 .status{
- display:flex;align-items:center;gap:7px;padding:8px 12px;
- border-radius:30px;font-size:10px;font-weight:bold;letter-spacing:1px;
+ display:flex;align-items:center;gap:6px;padding:6px 10px;
+ border-radius:25px;font-size:9px;font-weight:bold;letter-spacing:1px;
 }
 .dot{width:7px;height:7px;border-radius:50%;background:#35e8a2}
-.dot.rec{background:#ff405c;box-shadow:0 0 12px #ff405c;animation:blink 1s infinite}
+.dot.rec{background:#ff405c;box-shadow:0 0 10px #ff405c;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.25}}
+
 .middle{
- position:absolute;left:20px;top:50%;transform:translateY(-50%);
- display:flex;flex-direction:column;gap:12px;
+ position:absolute;left:15px;top:50%;transform:translateY(-50%);
+ display:flex;flex-direction:column;gap:7px;
 }
-.speed-box{padding:13px 17px;border-radius:15px;min-width:125px}
-.speed-label{font-size:9px;letter-spacing:2px;color:#c5d4e2}
-.speed-number{font-size:49px;font-weight:900;line-height:1.1}
-.speed-unit{font-size:10px;color:#c5d4e2;letter-spacing:2px}
+.speed-box{padding:9px 12px;border-radius:12px;min-width:91px}
+.speed-label{font-size:7px;letter-spacing:1.5px;color:#c5d4e2}
+.speed-number{font-size:36px;font-weight:900;line-height:1.1}
+.speed-unit{font-size:8px;color:#c5d4e2;letter-spacing:1.5px}
 .location{
- max-width:210px;padding:9px 12px;border-radius:10px;
- font-size:10px;line-height:1.4;
+ max-width:175px;padding:7px 9px;border-radius:9px;
+ font-size:9px;line-height:1.4;
 }
 .right-info{
- position:absolute;right:20px;top:50%;
- transform:translateY(-50%);
- display:flex;flex-direction:column;gap:10px;align-items:flex-end;
+ position:absolute;right:15px;top:50%;transform:translateY(-50%);
+ display:flex;flex-direction:column;gap:7px;align-items:flex-end;
 }
-.info{min-width:115px;text-align:right;padding:10px 13px;border-radius:12px}
-.info-label{font-size:8px;color:#bdcbd9;letter-spacing:1.5px}
-.info-value{font-size:19px;font-weight:bold;margin-top:5px}
-.info-date{font-size:11px;color:#dce8f4;margin-top:4px}
-.bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
-.bottom-left{display:flex;flex-direction:column;gap:7px}
-.record-state{font-size:10px;letter-spacing:1.5px;font-weight:bold;color:#ff6478}
-.duration{font-size:21px;font-weight:800}
-.road-status{font-size:9px;color:#c6d5e4}
-.controls{display:flex;align-items:center;gap:9px;padding:8px;border-radius:16px}
+.info{min-width:95px;text-align:right;padding:7px 9px;border-radius:10px}
+.info-label{font-size:7px;color:#bdcbd9;letter-spacing:1.2px}
+.info-value{font-size:16px;font-weight:bold;margin-top:3px}
+.info-date{font-size:9px;color:#dce8f4;margin-top:3px}
+
+.bottom{
+ display:flex;justify-content:space-between;align-items:flex-end;gap:8px;
+}
+.bottom-left{display:flex;flex-direction:column;gap:4px}
+.record-state{font-size:9px;letter-spacing:1px;font-weight:bold;color:#ff6478}
+.duration{font-size:17px;font-weight:800}
+.road-status{font-size:8px;color:#c6d5e4}
+
+.controls{
+ display:flex;align-items:center;gap:6px;padding:6px;border-radius:13px;
+ transition:opacity .4s;
+}
 .control{
- width:43px;height:43px;border-radius:13px;color:white;
- background:#ffffff18;border:1px solid #ffffff45;
- font-size:16px;display:grid;place-items:center;
+ width:34px;height:34px;border-radius:10px;color:white;
+ background:#ffffff18;border:1px solid #ffffff40;
+ font-size:14px;display:grid;place-items:center;
 }
 .record-button{
- width:53px;height:53px;border-radius:50%;
- border:2px solid #ffffffcc;background:#ff405c;font-size:17px;
+ width:41px;height:41px;border-radius:50%;
+ border:2px solid #ffffffcc;background:#ff405c;font-size:15px;
 }
 .record-button.active{background:#ffffff24;border-color:#ff405c}
 .loop-select{
- color:white;background:#263548;border:1px solid #ffffff45;
- border-radius:10px;padding:10px 8px;font-size:10px;max-width:95px;
+ color:white;background:#263548;border:1px solid #ffffff40;
+ border-radius:8px;padding:7px 5px;font-size:8px;max-width:76px;
 }
+.controls.dim{opacity:.20}
+.control:active{transform:scale(.94)}
+
 .settings{
  position:absolute;inset:0;z-index:10;display:none;
- align-items:center;justify-content:center;background:#0009;padding:15px;
+ align-items:center;justify-content:center;background:#0009;padding:12px;
 }
 .settings.show{display:flex}
 .panel{
- width:min(400px,100%);max-height:90%;overflow:auto;
- border-radius:18px;padding:18px;background:#101923ef;
+ width:min(390px,100%);max-height:90%;overflow:auto;
+ border-radius:16px;padding:15px;background:#101923ef;
  border:1px solid #ffffff35;backdrop-filter:blur(22px);
 }
-.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.panel h2{font-size:15px;letter-spacing:1px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.panel h2{font-size:14px;letter-spacing:1px}
 .setting{
  display:flex;justify-content:space-between;align-items:center;
- gap:10px;padding:13px 0;border-bottom:1px solid #ffffff18;font-size:12px;
+ gap:10px;padding:10px 0;border-bottom:1px solid #ffffff18;font-size:11px;
 }
 .setting select{
  max-width:150px;color:white;background:#263548;
- border:1px solid #ffffff30;border-radius:8px;padding:9px;
+ border:1px solid #ffffff30;border-radius:8px;padding:8px;font-size:10px;
 }
 .action{
  color:white;background:#ffffff18;border:1px solid #ffffff40;
- border-radius:9px;padding:9px 12px;font-size:10px;
+ border-radius:8px;padding:8px 10px;font-size:9px;
 }
-.note{font-size:10px;color:#aebdcd;line-height:1.5;margin-top:14px}
+.note{font-size:9px;color:#aebdcd;line-height:1.5;margin-top:12px}
 #toast{
- position:absolute;top:75px;left:50%;transform:translateX(-50%);
+ position:absolute;top:65px;left:50%;transform:translateX(-50%);
  background:#101923ee;border:1px solid #ffffff40;
- padding:9px 15px;border-radius:20px;font-size:10px;
- display:none;z-index:30;
+ padding:8px 13px;border-radius:20px;font-size:9px;
+ display:none;z-index:60;max-width:90%;text-align:center;
 }
 
-/* LAYAR PEMBUKA */
+/* START SCREEN */
 #startScreen{
  position:absolute;inset:0;z-index:50;
  display:flex;align-items:center;justify-content:center;
  background:linear-gradient(145deg,#07111d,#101e30);
  padding:20px;text-align:center;
 }
-.start-card{width:min(340px,100%)}
+.start-card{width:min(320px,100%)}
 .start-logo{
- width:68px;height:68px;margin:0 auto 20px;
- border-radius:20px;border:1px solid #ffffff55;
+ width:60px;height:60px;margin:0 auto 17px;
+ border-radius:18px;border:1px solid #ffffff55;
  background:#ffffff15;display:grid;place-items:center;
- font-size:32px;font-weight:900;
+ font-size:28px;font-weight:900;
 }
-.start-title{font-size:22px;font-weight:900;letter-spacing:3px}
-.start-sub{font-size:10px;letter-spacing:3px;color:#aab9c9;margin-top:8px}
+.start-title{font-size:21px;font-weight:900;letter-spacing:3px}
+.start-sub{font-size:9px;letter-spacing:3px;color:#aab9c9;margin-top:8px}
 .start-button{
- margin-top:35px;width:100%;padding:18px 15px;
- border:0;border-radius:14px;background:#16c994;
- color:#031a14;font-weight:900;font-size:14px;
+ margin-top:30px;width:100%;padding:15px;
+ border:0;border-radius:12px;background:#16c994;
+ color:#031a14;font-weight:900;font-size:13px;
  letter-spacing:1px;box-shadow:0 8px 30px #16c99444;
 }
-.start-hint{font-size:10px;color:#aab9c9;margin-top:15px;line-height:1.6}
+.start-hint{font-size:9px;color:#aab9c9;margin-top:13px;line-height:1.6}
+
+/* ANIMASI MOBIL GPS */
+.car-widget{
+ position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:90px;height:90px;pointer-events:none;opacity:.85;
+}
+.car-widget svg{width:100%;height:100%;overflow:visible}
+.route-line{
+ stroke:#00eaff;stroke-width:2.5;fill:none;
+ stroke-linecap:round;stroke-dasharray:5 7;
+ animation:routeFlow .8s linear infinite;
+ filter:drop-shadow(0 0 4px #00eaff);
+}
+@keyframes routeFlow{to{stroke-dashoffset:-24}}
+.car-icon{
+ fill:#eafcff;stroke:#00eaff;stroke-width:1.5;
+ filter:drop-shadow(0 0 5px #00eaff);
+}
+.car-window{fill:#183c50}
+.car-light{fill:#00eaff;filter:drop-shadow(0 0 3px #00eaff)}
+
+/* MODE TAMPILAN */
+body.mode-night{
+ background:#02050a;color:#dcecff;
+}
+body.mode-night .glass{background:#050b13b8;border-color:#31516a88}
+body.mode-night .speed-number{color:#d8f5ff}
+body.mode-day .glass{background:#182b3dbb;border-color:#ffffff65}
+body.mode-day .speed-number{color:#ffffff}
+body.mode-auto .glass{background:#10192399}
+body.mode-night .controls{border-color:#24445a}
+body.mode-day .controls{border-color:#ffffff65}
 
 @media(orientation:portrait){
  #app{
@@ -168,10 +208,11 @@ button,select{font:inherit}
 </style>
 </head>
 
-<body>
+<body class="mode-auto">
 <div id="app">
 
  <video id="video" autoplay muted playsinline></video>
+ <canvas id="recordCanvas" style="display:none"></canvas>
  <div class="shade"></div>
 
  <div class="hud" id="hud">
@@ -198,6 +239,20 @@ button,select{font:inherit}
    <div class="location glass" id="road">Mencari lokasi GPS...</div>
   </div>
 
+  <!-- MOBIL KECIL DAN JALUR CYAN -->
+  <div class="car-widget">
+   <svg viewBox="0 0 100 100" aria-label="Animasi mobil GPS">
+    <path class="route-line" d="M50 95 L50 70 L38 58 L38 38 L50 25 L50 5"/>
+    <g transform="translate(50 49)">
+     <path class="car-icon" d="M-11 -19 Q-10 -25 -6 -27 L6 -27 Q10 -25 11 -19 L15 -8 L15 17 Q15 22 10 22 L-10 22 Q-15 22 -15 17 L-15 -8 Z"/>
+     <path class="car-window" d="M-9 -17 Q-8 -22 -5 -23 L5 -23 Q8 -22 9 -17 L11 -8 L-11 -8 Z"/>
+     <path class="car-window" d="M-11 -5 L11 -5 L11 9 L-11 9 Z"/>
+     <rect class="car-light" x="-11" y="15" width="5" height="3" rx="1"/>
+     <rect class="car-light" x="6" y="15" width="5" height="3" rx="1"/>
+    </g>
+   </svg>
+  </div>
+
   <div class="right-info">
    <div class="info glass">
     <div class="info-label">LOCAL TIME</div>
@@ -220,16 +275,16 @@ button,select{font:inherit}
     <div class="duration" id="duration">00:00:00</div>
     <div class="road-status" id="gpsLabel">GPS CONNECTING</div>
    </div>
-   <div class="controls glass">
-    <button class="control" onclick="switchCamera()">⇄</button>
+   <div class="controls glass" id="controls">
+    <button class="control" onclick="switchCamera()" title="Ganti kamera">⇄</button>
     <select class="loop-select" id="loopTime">
      <option value="1">LOOP 1M</option>
      <option value="3" selected>LOOP 3M</option>
      <option value="5">LOOP 5M</option>
     </select>
-    <button class="control record-button" id="recordBtn" onclick="toggleRecording()">●</button>
-    <button class="control" onclick="openSettings()">⚙</button>
-    <button class="control" onclick="toggleFullscreen()">⛶</button>
+    <button class="control record-button" id="recordBtn" onclick="toggleRecording()" title="Rekam">●</button>
+    <button class="control" onclick="openSettings()" title="Pengaturan">⚙</button>
+    <button class="control" onclick="toggleFullscreen()" title="Layar penuh">⛶</button>
    </div>
   </div>
  </div>
@@ -242,6 +297,7 @@ button,select{font:inherit}
     <h2>DASHCAM SETTINGS</h2>
     <button class="action" onclick="closeSettings()">✕</button>
    </div>
+
    <div class="setting">
     <label>Camera</label>
     <select id="cameraMode">
@@ -249,6 +305,7 @@ button,select{font:inherit}
      <option value="user">Front Camera</option>
     </select>
    </div>
+
    <div class="setting">
     <label>Video Quality</label>
     <select id="quality">
@@ -257,26 +314,44 @@ button,select{font:inherit}
      <option value="1080">HD 1080p</option>
     </select>
    </div>
+
+   <div class="setting">
+    <label>Display Mode</label>
+    <select id="displayMode" onchange="setDisplayMode(this.value)">
+     <option value="auto">AUTO</option>
+     <option value="day">SIANG</option>
+     <option value="night">MALAM</option>
+    </select>
+   </div>
+
+   <div class="setting">
+    <label>Auto Dim</label>
+    <span>5 detik</span>
+   </div>
+
    <div class="setting">
     <label>Storage Folder</label>
     <button class="action" onclick="chooseStorage()">SELECT</button>
    </div>
+
    <div class="setting">
     <label>Landscape</label>
     <button class="action" onclick="lockLandscape()">LOCK</button>
    </div>
+
    <div class="setting">
     <label>GPS Status</label>
     <span id="gpsSetting">Waiting</span>
    </div>
+
    <p class="note">
+    Watermark jam, tanggal, durasi rekaman, dan nama jalan akan masuk ke video.
     Kamera dan GPS memerlukan izin browser dan HTTPS.
     Rekaman disimpan sebagai WebM.
    </p>
   </div>
  </div>
 
- <!-- TOMBOL AKTIVASI AWAL -->
  <div id="startScreen">
   <div class="start-card">
    <div class="start-logo">D</div>
@@ -309,12 +384,24 @@ let segmentNo=0;
 let lastGeocode=0;
 let dimTimer=null;
 let dashcamStarted=false;
+let canvasStream=null;
+let drawFrame=null;
+let currentRoad="Lokasi GPS belum tersedia";
+let currentSpeed=0;
+let displayMode="auto";
 
 function wait(ms){
  return new Promise(resolve=>setTimeout(resolve,ms));
 }
 
-/* AKTIVASI UTAMA */
+function toast(message){
+ $("toast").textContent=message;
+ $("toast").style.display="block";
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>{$("toast").style.display="none"},2600);
+}
+
+/* AKTIVASI */
 async function startDashcam(){
  if(dashcamStarted)return;
 
@@ -322,42 +409,37 @@ async function startDashcam(){
  $("startButton").textContent="MENGAKTIFKAN...";
 
  try{
-  if(!document.fullscreenElement &&
-     document.documentElement.requestFullscreen){
+  if(!document.fullscreenElement&&document.documentElement.requestFullscreen){
    await document.documentElement.requestFullscreen();
-  }
- }catch(e){
-  toast("Fullscreen ditolak browser. Melanjutkan...");
- }
-
- try{
-  if(screen.orientation?.lock){
-   await screen.orientation.lock("landscape");
   }
  }catch(e){}
 
- await wait(500);
+ try{
+  if(screen.orientation?.lock)await screen.orientation.lock("landscape");
+ }catch(e){}
 
- await startCamera();
+ await wait(400);
+
+ const ok=await startCamera();
+ if(!ok)return;
 
  await wait(500);
  fitCameraOrientation();
-
  await wait(500);
  fitCameraOrientation();
 
  dashcamStarted=true;
  $("startScreen").style.display="none";
+ startGPS();
+ startCanvasRenderer();
  revealHUD();
-
  toast("DASHCAM AKTIF");
 }
 
-/* PENYESUAIAN KAMERA */
+/* ORIENTASI VIDEO */
 function fitCameraOrientation(){
  const video=$("video");
  const app=$("app");
-
  if(!video.videoWidth||!video.videoHeight)return;
 
  const rect=app.getBoundingClientRect();
@@ -365,49 +447,32 @@ function fitCameraOrientation(){
 
  const screenRatio=rect.width/rect.height;
  const videoRatio=video.videoWidth/video.videoHeight;
-
- const shouldRotate=screenRatio>1 && videoRatio<1;
-
- video.classList.toggle("video-rotated",shouldRotate);
+ video.classList.toggle("video-rotated",screenRatio>1&&videoRatio<1);
 }
 
 $("video").addEventListener("loadedmetadata",fitCameraOrientation);
 $("video").addEventListener("resize",fitCameraOrientation);
-
-window.addEventListener("resize",()=>{
- requestAnimationFrame(fitCameraOrientation);
-});
-
+window.addEventListener("resize",()=>requestAnimationFrame(fitCameraOrientation));
 window.addEventListener("orientationchange",()=>{
  setTimeout(fitCameraOrientation,300);
  setTimeout(fitCameraOrientation,1000);
 });
 
-if(screen.orientation){
- screen.orientation.addEventListener?.("change",()=>{
-  setTimeout(fitCameraOrientation,300);
- });
-}
-
-function toast(message){
- $("toast").textContent=message;
- $("toast").style.display="block";
- setTimeout(()=>{$("toast").style.display="none"},2500);
-}
-
+/* AUTO DIM - HANYA TOMBOL */
 function revealHUD(){
- $("hud").classList.remove("dim");
+ const controls=$("controls");
+ controls.classList.remove("dim");
  clearTimeout(dimTimer);
+
  dimTimer=setTimeout(()=>{
   if(!$("settings").classList.contains("show")){
-   $("hud").classList.add("dim");
+   controls.classList.add("dim");
   }
- },6000);
+ },5000);
 }
-
 document.addEventListener("pointerdown",revealHUD);
-revealHUD();
 
+/* JAM DAN TANGGAL */
 function clockUpdate(){
  const d=new Date();
  const p=n=>String(n).padStart(2,"0");
@@ -432,11 +497,34 @@ function fmt(s){
  ].map(n=>String(n).padStart(2,"0")).join(":");
 }
 
+/* MODE SIANG / MALAM / AUTO */
+function setDisplayMode(mode){
+ displayMode=mode;
+ applyDisplayMode();
+}
+
+function applyDisplayMode(){
+ let active=displayMode;
+
+ if(displayMode==="auto"){
+  const h=new Date().getHours();
+  active=(h>=6&&h<18)?"day":"night";
+ }
+
+ document.body.classList.remove("mode-day","mode-night","mode-auto");
+ document.body.classList.add("mode-"+active);
+ $("displayMode").value=displayMode;
+}
+
+setInterval(()=>{
+ if(displayMode==="auto")applyDisplayMode();
+},60000);
+applyDisplayMode();
+
+/* FULLSCREEN DAN LANDSCAPE */
 async function lockLandscape(){
  try{
-  if(screen.orientation?.lock){
-   await screen.orientation.lock("landscape");
-  }
+  if(screen.orientation?.lock)await screen.orientation.lock("landscape");
  }catch(e){}
  await wait(300);
  fitCameraOrientation();
@@ -457,6 +545,7 @@ async function toggleFullscreen(){
  }
 }
 
+/* KAMERA */
 async function startCamera(){
  try{
   if(!navigator.mediaDevices?.getUserMedia){
@@ -481,7 +570,6 @@ async function startCamera(){
 
   $("video").srcObject=stream;
   await $("video").play();
-
   $("qualityLabel").textContent=q+"P";
 
   await new Promise(resolve=>{
@@ -504,7 +592,6 @@ async function startCamera(){
 
 async function switchCamera(){
  if(recording)return toast("Stop rekaman dahulu");
-
  cameraFacing=cameraFacing==="environment"?"user":"environment";
  $("cameraMode").value=cameraFacing;
  await startCamera();
@@ -512,7 +599,6 @@ async function switchCamera(){
 
 async function applySettings(){
  if(recording)return toast("Stop rekaman dahulu");
-
  cameraFacing=$("cameraMode").value;
  await startCamera();
 }
@@ -520,18 +606,20 @@ async function applySettings(){
 $("cameraMode").addEventListener("change",applySettings);
 $("quality").addEventListener("change",applySettings);
 
+/* GPS DAN NAMA JALAN */
 function startGPS(){
  if(!navigator.geolocation){
   $("gpsLabel").textContent="GPS NOT AVAILABLE";
   return;
  }
 
+ if(gpsWatch!==null)navigator.geolocation.clearWatch(gpsWatch);
+
  gpsWatch=navigator.geolocation.watchPosition(async pos=>{
   const c=pos.coords;
+  currentSpeed=c.speed==null?0:Math.round(c.speed*3.6);
 
-  $("speed").textContent=
-   c.speed==null?0:Math.round(c.speed*3.6);
-
+  $("speed").textContent=currentSpeed;
   $("gpsLabel").textContent="GPS CONNECTED";
   $("gpsSetting").textContent="Connected";
   $("statusText").textContent=recording?"RECORDING":"GPS ACTIVE";
@@ -539,19 +627,24 @@ function startGPS(){
   if(Date.now()-lastGeocode>15000){
    lastGeocode=Date.now();
    try{
-    const url=
-     "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+
-     c.latitude+"&lon="+c.longitude;
+    const url="https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+
+      c.latitude+"&lon="+c.longitude;
 
     const r=await fetch(url);
+    if(!r.ok)throw new Error("Geocoding gagal");
     const j=await r.json();
     const a=j.address||{};
 
-    $("road").textContent=[
-     a.road||a.suburb||"Lokasi terdeteksi",
-     a.city||a.town||a.village||""
+    currentRoad=[
+     a.road||a.pedestrian||a.suburb||"Lokasi terdeteksi",
+     a.city||a.town||a.village||a.county||""
     ].filter(Boolean).join(", ");
-   }catch(e){}
+
+    $("road").textContent=currentRoad;
+   }catch(e){
+    currentRoad="GPS aktif - nama jalan belum tersedia";
+    $("road").textContent=currentRoad;
+   }
   }
  },()=>{
   $("gpsLabel").textContent="GPS UNAVAILABLE";
@@ -563,6 +656,7 @@ function startGPS(){
  });
 }
 
+/* FOLDER PENYIMPANAN */
 async function chooseStorage(){
  if(!window.showDirectoryPicker){
   toast("Browser tidak mendukung folder picker");
@@ -575,6 +669,134 @@ async function chooseStorage(){
  }catch(e){}
 }
 
+/* CANVAS WATERMARK */
+const canvas=$("recordCanvas");
+const ctx=canvas.getContext("2d");
+
+canvas.width=1280;
+canvas.height=720;
+
+function drawCoverVideo(){
+ const video=$("video");
+ if(!video.videoWidth||!video.videoHeight)return;
+
+ const cw=canvas.width,ch=canvas.height;
+ const vw=video.videoWidth,vh=video.videoHeight;
+
+ ctx.save();
+ ctx.fillStyle="#000";
+ ctx.fillRect(0,0,cw,ch);
+
+ if(vw<vh){
+  // Video portrait diputar agar menjadi landscape.
+  ctx.translate(cw/2,ch/2);
+  ctx.rotate(-Math.PI/2);
+
+  const targetW=ch;
+  const targetH=cw;
+  const scale=Math.max(targetW/vh,targetH/vw);
+  const dw=vw*scale;
+  const dh=vh*scale;
+
+  ctx.drawImage(video,-dw/2,-dh/2,dw,dh);
+ }else{
+  const scale=Math.max(cw/vw,ch/vh);
+  const dw=vw*scale;
+  const dh=vh*scale;
+  ctx.drawImage(video,(cw-dw)/2,(ch-dh)/2,dw,dh);
+ }
+ ctx.restore();
+}
+
+function drawWatermark(){
+ const w=canvas.width;
+ const h=canvas.height;
+ const d=new Date();
+ const p=n=>String(n).padStart(2,"0");
+
+ const time=p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+ const date=p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear();
+ const recTime=recording?fmt(Math.floor((Date.now()-startTime)/1000)):"00:00:00";
+
+ // Panel bawah kiri
+ ctx.save();
+ ctx.fillStyle="rgba(0,0,0,.55)";
+ roundedRect(ctx,22,h-103,490,78,13);
+ ctx.fill();
+
+ ctx.fillStyle="#ff465f";
+ ctx.beginPath();
+ ctx.arc(44,h-79,6,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.font="bold 21px Arial";
+ ctx.fillStyle="#ffffff";
+ ctx.fillText("DASHCAM PRO  |  REC "+recTime,60,h-72);
+
+ ctx.font="bold 25px Arial";
+ ctx.fillStyle="#ffffff";
+ ctx.fillText(time,34,h-40);
+
+ ctx.font="16px Arial";
+ ctx.fillStyle="#d5e4ef";
+ ctx.fillText(date,190,h-40);
+
+ // Panel kanan bawah untuk nama jalan
+ ctx.fillStyle="rgba(0,0,0,.55)";
+ roundedRect(ctx,w-465,h-103,443,78,13);
+ ctx.fill();
+
+ ctx.font="bold 14px Arial";
+ ctx.fillStyle="#00eaff";
+ ctx.fillText("GPS LOCATION",w-445,h-75);
+
+ ctx.font="bold 17px Arial";
+ ctx.fillStyle="#ffffff";
+
+ const roadText=fitText(currentRoad,ctx,17,400);
+ ctx.fillText(roadText,w-445,h-43);
+
+ ctx.restore();
+}
+
+function roundedRect(c,x,y,w,h,r){
+ c.beginPath();
+ c.moveTo(x+r,y);
+ c.arcTo(x+w,y,x+w,y+h,r);
+ c.arcTo(x+w,y+h,x,y+h,r);
+ c.arcTo(x,y+h,x,y,r);
+ c.arcTo(x,y,x+w,y,r);
+ c.closePath();
+}
+
+function fitText(textValue,c,size,maxWidth){
+ c.font="bold "+size+"px Arial";
+ let t=textValue||"GPS belum tersedia";
+ while(c.measureText(t).width>maxWidth&&t.length>4){
+  t=t.slice(0,-4)+"...";
+ }
+ return t;
+}
+
+function renderCanvas(){
+ if(!$("video").videoWidth){
+  drawFrame=requestAnimationFrame(renderCanvas);
+  return;
+ }
+
+ drawCoverVideo();
+
+ if(recording)drawWatermark();
+
+ drawFrame=requestAnimationFrame(renderCanvas);
+}
+
+function startCanvasRenderer(){
+ if(drawFrame)cancelAnimationFrame(drawFrame);
+ renderCanvas();
+}
+
+/* MEDIA RECORDER */
 function getMime(){
  return [
   "video/webm;codecs=vp9",
@@ -586,8 +808,7 @@ function getMime(){
 async function saveBlob(blob){
  if(!blob||!blob.size)return;
 
- const name=
-  "DASHCAM_"+
+ const name="DASHCAM_"+
   new Date().toISOString().replace(/[:.]/g,"-")+
   "_"+(++segmentNo)+".webm";
 
@@ -612,49 +833,58 @@ async function saveBlob(blob){
 }
 
 function startSegment(){
- if(!recording||!stream)return;
+ if(!recording)return;
 
- const type=getMime();
- const currentRecorder=new MediaRecorder(
-  stream,type?{mimeType:type}:undefined
- );
-
- recorder=currentRecorder;
- const chunks=[];
-
- currentRecorder.ondataavailable=e=>{
-  if(e.data.size)chunks.push(e.data);
- };
-
- currentRecorder.onstop=()=>{
-  saveBlob(new Blob(chunks,{
-   type:currentRecorder.mimeType||"video/webm"
-  }));
- };
-
- currentRecorder.start(1000);
-
- segmentTimer=setTimeout(()=>{
-  if(recording){
-   currentRecorder.stop();
-   startSegment();
+ try{
+  if(!canvasStream){
+   canvasStream=canvas.captureStream(30);
   }
- },Number($("loopTime").value)*60000);
+
+  const type=getMime();
+  const currentRecorder=new MediaRecorder(
+   canvasStream,type?{mimeType:type}:undefined
+  );
+
+  recorder=currentRecorder;
+  const chunks=[];
+
+  currentRecorder.ondataavailable=e=>{
+   if(e.data&&e.data.size)chunks.push(e.data);
+  };
+
+  currentRecorder.onstop=()=>{
+   const blob=new Blob(chunks,{
+    type:currentRecorder.mimeType||"video/webm"
+   });
+   saveBlob(blob);
+  };
+
+  currentRecorder.start(1000);
+
+  segmentTimer=setTimeout(()=>{
+   if(recording){
+    currentRecorder.stop();
+    startSegment();
+   }
+  },Number($("loopTime").value)*60000);
+
+ }catch(e){
+  toast("Gagal memulai rekaman: "+e.message);
+  recording=false;
+ }
 }
 
 async function toggleRecording(){
  if(!recording){
-  if(!dashcamStarted){
-   return toast("Aktifkan Dashcam dahulu");
-  }
+  if(!dashcamStarted)return toast("Aktifkan Dashcam dahulu");
 
   if(!stream){
    const ok=await startCamera();
    if(!ok)return;
   }
 
-  if(!window.MediaRecorder){
-   return toast("MediaRecorder tidak didukung");
+  if(!window.MediaRecorder||!canvas.captureStream){
+   return toast("Browser tidak mendukung perekaman Canvas");
   }
 
   recording=true;
@@ -670,8 +900,7 @@ async function toggleRecording(){
   startSegment();
 
   durationTimer=setInterval(()=>{
-   $("duration").textContent=
-    fmt(Math.floor((Date.now()-startTime)/1000));
+   $("duration").textContent=fmt(Math.floor((Date.now()-startTime)/1000));
   },1000);
 
   revealHUD();
@@ -690,15 +919,16 @@ async function toggleRecording(){
   $("recordBtn").textContent="●";
   $("recordState").textContent="● READY TO RECORD";
   $("statusDot").classList.remove("rec");
-  $("statusText").textContent="STANDBY";
+  $("statusText").textContent="GPS ACTIVE";
 
   toast("Rekaman dihentikan");
  }
 }
 
+/* PENGATURAN */
 function openSettings(){
  $("settings").classList.add("show");
- $("hud").classList.remove("dim");
+ $("controls").classList.remove("dim");
  clearTimeout(dimTimer);
 }
 
