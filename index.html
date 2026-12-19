@@ -29,22 +29,6 @@ button,select{font:inherit}
  background:#000;
 }
 
-/* Koreksi gambar kamera: balik atas-bawah */
-@media(orientation:portrait){
- #video.video-rotated{
-  position:absolute;
-  left:50%;
-  top:50%;
-  width:100dvh;
-  height:100vw;
-  max-width:none;
-  max-height:none;
-  transform:translate(-50%,-50%) rotate(270deg) scaleY(-1);
-  transform-origin:center center;
-  object-fit:cover;
- }
-}
-
 .shade{
  position:absolute;inset:0;pointer-events:none;
  background:linear-gradient(180deg,#0009 0%,transparent 25%,transparent 65%,#000b 100%);
@@ -170,7 +154,7 @@ button,select{font:inherit}
  display:none;z-index:30;
 }
 
-/* Putar seluruh aplikasi saat HP portrait */
+/* Rotasi hanya dilakukan pada seluruh aplikasi */
 @media(orientation:portrait){
  #app{
   width:100dvh;height:100vw;
@@ -300,26 +284,6 @@ let cameraFacing="environment";
 let startTime=0,segmentTimer=null,durationTimer=null;
 let segmentNo=0,lastGeocode=0,dimTimer=null;
 
-function fitCameraOrientation(){
- const video=$("video");
- const portrait=window.matchMedia("(orientation: portrait)").matches;
-
- if(portrait){
-  video.classList.add("video-rotated");
- }else{
-  video.classList.remove("video-rotated");
-  video.style.width="100%";
-  video.style.height="100%";
- }
-}
-
-$("video").addEventListener("loadedmetadata",fitCameraOrientation);
-$("video").addEventListener("resize",fitCameraOrientation);
-window.addEventListener("resize",fitCameraOrientation);
-window.addEventListener("orientationchange",()=>{
- setTimeout(fitCameraOrientation,500);
-});
-
 function toast(message){
  $("toast").textContent=message;
  $("toast").style.display="block";
@@ -360,7 +324,6 @@ async function lockLandscape(){
   if(screen.orientation?.lock)
    await screen.orientation.lock("landscape");
 
-  setTimeout(fitCameraOrientation,300);
   toast("Landscape mode aktif");
  }catch(e){
   toast("Gunakan rotasi otomatis atau putar HP");
@@ -373,8 +336,6 @@ async function toggleFullscreen(){
    await document.documentElement.requestFullscreen();
   else
    await document.exitFullscreen();
-
-  setTimeout(fitCameraOrientation,300);
  }catch(e){
   toast("Fullscreen tidak didukung");
  }
@@ -403,8 +364,6 @@ async function startCamera(){
 
   $("video").srcObject=stream;
   await $("video").play();
-
-  fitCameraOrientation();
 
   $("qualityLabel").textContent=q+"P";
   toast("Kamera aktif");
@@ -524,22 +483,23 @@ function startSegment(){
  recorder=new MediaRecorder(stream,type?{mimeType:type}:undefined);
 
  const chunks=[];
+ const currentRecorder=recorder;
 
- recorder.ondataavailable=e=>{
+ currentRecorder.ondataavailable=e=>{
   if(e.data.size)chunks.push(e.data);
  };
 
- recorder.onstop=()=>{
+ currentRecorder.onstop=()=>{
   saveBlob(new Blob(chunks,{
-   type:recorder.mimeType||"video/webm"
+   type:currentRecorder.mimeType||"video/webm"
   }));
  };
 
- recorder.start(1000);
+ currentRecorder.start(1000);
 
  segmentTimer=setTimeout(()=>{
   if(recording){
-   recorder.stop();
+   currentRecorder.stop();
    startSegment();
   }
  },Number($("loopTime").value)*60000);
@@ -606,7 +566,6 @@ function closeSettings(){
 }
 
 startGPS();
-fitCameraOrientation();
 
 if(navigator.mediaDevices?.getUserMedia){
  startCamera();
