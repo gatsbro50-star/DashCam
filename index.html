@@ -11,381 +11,187 @@
 *{box-sizing:border-box}
 
 html,body{
- margin:0;
- width:100%;
- height:100%;
- overflow:hidden;
- background:#05090e;
- color:white;
+ margin:0;width:100%;height:100%;overflow:hidden;
+ background:#05090e;color:white;
  font-family:Arial,Helvetica,sans-serif;
 }
 
 button,select{font:inherit}
 
 #app{
- position:absolute;
- inset:0;
- width:100vw;
- height:100dvh;
- overflow:hidden;
- background:#05090e;
+ position:absolute;inset:0;width:100vw;height:100dvh;
+ overflow:hidden;background:#05090e;
 }
 
-/* VIDEO SELALU MEMENUHI AREA APLIKASI */
+/* VIDEO NORMAL: LANDSCAPE */
 #video{
+ position:absolute;inset:0;display:block;
+ width:100%;height:100%;
+ max-width:none;max-height:none;
+ object-fit:cover;background:#000;
+}
+
+/* VIDEO SUMBER PORTRAIT DI LAYAR LANDSCAPE */
+#video.video-rotated{
  position:absolute;
- inset:0;
- display:block;
- width:100%;
- height:100%;
- max-width:none;
- max-height:none;
+ left:50%;top:50%;
+ width:100dvh;height:100dvw;
+ max-width:none;max-height:none;
+ transform:translate(-50%,-50%) rotate(90deg);
+ transform-origin:center center;
  object-fit:cover;
- background:#000;
 }
 
 .shade{
- position:absolute;
- inset:0;
- pointer-events:none;
+ position:absolute;inset:0;pointer-events:none;
  background:linear-gradient(180deg,#0009 0%,transparent 25%,transparent 65%,#000b 100%);
 }
 
 .hud{
- position:absolute;
- inset:0;
- display:flex;
- flex-direction:column;
- justify-content:space-between;
- padding:15px 19px;
- transition:opacity .5s ease;
+ position:absolute;inset:0;display:flex;
+ flex-direction:column;justify-content:space-between;
+ padding:15px 19px;transition:opacity .5s ease;
 }
 .hud.dim{opacity:.16}
 
 .top{
- display:flex;
- justify-content:space-between;
- align-items:flex-start;
- gap:12px;
+ display:flex;justify-content:space-between;
+ align-items:flex-start;gap:12px;
 }
 
 .brand{display:flex;align-items:center;gap:9px}
 
 .logo{
- width:34px;
- height:34px;
- border-radius:10px;
- display:grid;
- place-items:center;
- background:#ffffff20;
- border:1px solid #ffffff45;
- backdrop-filter:blur(12px);
+ width:34px;height:34px;border-radius:10px;
+ display:grid;place-items:center;background:#ffffff20;
+ border:1px solid #ffffff45;backdrop-filter:blur(12px);
  font-weight:900;
 }
 
-.brand-name{
- font-size:14px;
- font-weight:900;
- letter-spacing:2px;
-}
-
-.brand-sub{
- font-size:8px;
- letter-spacing:2px;
- color:#c4d1dc;
- margin-top:3px;
-}
+.brand-name{font-size:14px;font-weight:900;letter-spacing:2px}
+.brand-sub{font-size:8px;letter-spacing:2px;color:#c4d1dc;margin-top:3px}
 
 .glass{
- background:#10192355;
- border:1px solid #ffffff30;
- backdrop-filter:blur(12px);
- -webkit-backdrop-filter:blur(12px);
+ background:#10192355;border:1px solid #ffffff30;
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
  box-shadow:0 4px 18px #0002;
 }
 
 .status{
- display:flex;
- align-items:center;
- gap:7px;
- padding:8px 12px;
- border-radius:30px;
- font-size:10px;
- font-weight:bold;
- letter-spacing:1px;
+ display:flex;align-items:center;gap:7px;
+ padding:8px 12px;border-radius:30px;
+ font-size:10px;font-weight:bold;letter-spacing:1px;
 }
 
-.dot{
- width:7px;
- height:7px;
- border-radius:50%;
- background:#35e8a2;
-}
-
-.dot.rec{
- background:#ff405c;
- box-shadow:0 0 12px #ff405c;
- animation:blink 1s infinite;
-}
-
+.dot{width:7px;height:7px;border-radius:50%;background:#35e8a2}
+.dot.rec{background:#ff405c;box-shadow:0 0 12px #ff405c;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.25}}
 
 .middle{
- position:absolute;
- left:20px;
- top:50%;
+ position:absolute;left:20px;top:50%;
  transform:translateY(-50%);
- display:flex;
- flex-direction:column;
- gap:12px;
+ display:flex;flex-direction:column;gap:12px;
 }
 
-.speed-box{
- padding:13px 17px;
- border-radius:15px;
- min-width:125px;
-}
-
-.speed-label{
- font-size:9px;
- letter-spacing:2px;
- color:#c5d4e2;
-}
-
-.speed-number{
- font-size:49px;
- font-weight:900;
- line-height:1.1;
- letter-spacing:-2px;
-}
-
-.speed-unit{
- font-size:10px;
- color:#c5d4e2;
- letter-spacing:2px;
-}
+.speed-box{padding:13px 17px;border-radius:15px;min-width:125px}
+.speed-label{font-size:9px;letter-spacing:2px;color:#c5d4e2}
+.speed-number{font-size:49px;font-weight:900;line-height:1.1;letter-spacing:-2px}
+.speed-unit{font-size:10px;color:#c5d4e2;letter-spacing:2px}
 
 .location{
- max-width:210px;
- padding:9px 12px;
- border-radius:10px;
- font-size:10px;
- line-height:1.4;
- color:#e7f0fa;
+ max-width:210px;padding:9px 12px;border-radius:10px;
+ font-size:10px;line-height:1.4;color:#e7f0fa;
 }
 
 .right-info{
- position:absolute;
- right:20px;
- top:50%;
+ position:absolute;right:20px;top:50%;
  transform:translateY(-50%);
- display:flex;
- flex-direction:column;
- gap:10px;
- align-items:flex-end;
+ display:flex;flex-direction:column;gap:10px;align-items:flex-end;
 }
 
-.info{
- min-width:115px;
- text-align:right;
- padding:10px 13px;
- border-radius:12px;
-}
+.info{min-width:115px;text-align:right;padding:10px 13px;border-radius:12px}
+.info-label{font-size:8px;color:#bdcbd9;letter-spacing:1.5px}
+.info-value{font-size:19px;font-weight:bold;margin-top:5px}
+.info-date{font-size:11px;color:#dce8f4;margin-top:4px}
 
-.info-label{
- font-size:8px;
- color:#bdcbd9;
- letter-spacing:1.5px;
-}
-
-.info-value{
- font-size:19px;
- font-weight:bold;
- margin-top:5px;
-}
-
-.info-date{
- font-size:11px;
- color:#dce8f4;
- margin-top:4px;
-}
-
-.bottom{
- display:flex;
- justify-content:space-between;
- align-items:flex-end;
- gap:12px;
-}
-
-.bottom-left{
- display:flex;
- flex-direction:column;
- gap:7px;
-}
-
-.record-state{
- font-size:10px;
- letter-spacing:1.5px;
- font-weight:bold;
- color:#ff6478;
-}
-
-.duration{
- font-size:21px;
- font-weight:800;
-}
-
-.road-status{
- font-size:9px;
- color:#c6d5e4;
-}
+.bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.bottom-left{display:flex;flex-direction:column;gap:7px}
+.record-state{font-size:10px;letter-spacing:1.5px;font-weight:bold;color:#ff6478}
+.duration{font-size:21px;font-weight:800}
+.road-status{font-size:9px;color:#c6d5e4}
 
 .controls{
- display:flex;
- align-items:center;
- gap:9px;
- padding:8px;
- border-radius:16px;
+ display:flex;align-items:center;gap:9px;padding:8px;border-radius:16px;
 }
 
 .control{
- width:43px;
- height:43px;
- border-radius:13px;
- color:white;
- background:#ffffff18;
- border:1px solid #ffffff45;
- backdrop-filter:blur(12px);
- -webkit-backdrop-filter:blur(12px);
- font-size:16px;
- display:grid;
- place-items:center;
+ width:43px;height:43px;border-radius:13px;color:white;
+ background:#ffffff18;border:1px solid #ffffff45;
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+ font-size:16px;display:grid;place-items:center;
 }
-
 .control:active{background:#ffffff45}
 
 .record-button{
- width:53px;
- height:53px;
- border-radius:50%;
- border:2px solid #ffffffcc;
- background:#ff405c;
- box-shadow:0 0 18px #ff405c66;
- font-size:17px;
+ width:53px;height:53px;border-radius:50%;
+ border:2px solid #ffffffcc;background:#ff405c;
+ box-shadow:0 0 18px #ff405c66;font-size:17px;
 }
-
-.record-button.active{
- background:#ffffff24;
- border-color:#ff405c;
-}
+.record-button.active{background:#ffffff24;border-color:#ff405c}
 
 .loop-select{
- color:white;
- background:#ffffff18;
- border:1px solid #ffffff45;
- border-radius:10px;
- padding:10px 8px;
- font-size:10px;
- backdrop-filter:blur(12px);
- max-width:95px;
+ color:white;background:#ffffff18;border:1px solid #ffffff45;
+ border-radius:10px;padding:10px 8px;font-size:10px;
+ backdrop-filter:blur(12px);max-width:95px;
 }
 
 .settings{
- position:absolute;
- inset:0;
- z-index:10;
- display:none;
- align-items:center;
- justify-content:center;
- background:#0009;
- padding:15px;
+ position:absolute;inset:0;z-index:10;display:none;
+ align-items:center;justify-content:center;
+ background:#0009;padding:15px;
 }
-
 .settings.show{display:flex}
 
 .panel{
- width:min(400px,100%);
- max-height:90%;
- overflow:auto;
- border-radius:18px;
- padding:18px;
- background:#101923eF;
- border:1px solid #ffffff35;
- backdrop-filter:blur(22px);
+ width:min(400px,100%);max-height:90%;overflow:auto;
+ border-radius:18px;padding:18px;background:#101923ef;
+ border:1px solid #ffffff35;backdrop-filter:blur(22px);
 }
 
-.panel-head{
- display:flex;
- justify-content:space-between;
- align-items:center;
- margin-bottom:12px;
-}
-
-.panel h2{
- font-size:15px;
- letter-spacing:1px;
-}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.panel h2{font-size:15px;letter-spacing:1px}
 
 .setting{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:10px;
- padding:13px 0;
- border-bottom:1px solid #ffffff18;
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;padding:13px 0;border-bottom:1px solid #ffffff18;
  font-size:12px;
 }
 
 .setting select{
- max-width:150px;
- color:white;
- background:#263548;
- border:1px solid #ffffff30;
- border-radius:8px;
- padding:9px;
+ max-width:150px;color:white;background:#263548;
+ border:1px solid #ffffff30;border-radius:8px;padding:9px;
 }
 
 .action{
- color:white;
- background:#ffffff18;
- border:1px solid #ffffff40;
- border-radius:9px;
- padding:9px 12px;
- font-size:10px;
+ color:white;background:#ffffff18;border:1px solid #ffffff40;
+ border-radius:9px;padding:9px 12px;font-size:10px;
 }
 
-.note{
- font-size:10px;
- color:#aebdcd;
- line-height:1.5;
- margin-top:14px;
-}
+.note{font-size:10px;color:#aebdcd;line-height:1.5;margin-top:14px}
 
 #toast{
- position:absolute;
- top:75px;
- left:50%;
- transform:translateX(-50%);
- background:#101923dd;
- border:1px solid #ffffff40;
- padding:9px 15px;
- border-radius:20px;
- font-size:10px;
- display:none;
- z-index:30;
+ position:absolute;top:75px;left:50%;transform:translateX(-50%);
+ background:#101923dd;border:1px solid #ffffff40;
+ padding:9px 15px;border-radius:20px;font-size:10px;
+ display:none;z-index:30;
 }
 
 /* PUTAR SELURUH APLIKASI SAAT HP PORTRAIT */
 @media(orientation:portrait){
  #app{
-  width:100dvh;
-  height:100vw;
-  left:100vw;
-  top:0;
-  right:auto;
-  bottom:auto;
-  transform:rotate(90deg);
-  transform-origin:top left;
+  width:100dvh;height:100vw;
+  left:100vw;top:0;right:auto;bottom:auto;
+  transform:rotate(90deg);transform-origin:top left;
  }
 }
 </style>
@@ -468,7 +274,6 @@ button,select{font:inherit}
 
  <div class="settings" id="settings">
   <div class="panel">
-
    <div class="panel-head">
     <h2>DASHCAM SETTINGS</h2>
     <button class="action" onclick="closeSettings()">✕</button>
@@ -511,7 +316,6 @@ button,select{font:inherit}
     Rekaman disimpan sebagai WebM. Browser dapat membatasi
     rekaman ketika aplikasi berada di latar belakang.
    </p>
-
   </div>
  </div>
 
@@ -532,6 +336,44 @@ let durationTimer=null;
 let segmentNo=0;
 let lastGeocode=0;
 let dimTimer=null;
+
+/* PENYESUAIAN ORIENTASI VIDEO */
+function fitCameraOrientation(){
+ const video=$("video");
+ const app=$("app");
+
+ if(!video.videoWidth||!video.videoHeight)return;
+
+ const rect=app.getBoundingClientRect();
+ const screenRatio=rect.width/rect.height;
+ const videoRatio=video.videoWidth/video.videoHeight;
+
+ /*
+  Jika layar landscape tetapi sumber video portrait,
+  putar video 90 derajat.
+ */
+ const shouldRotate=screenRatio>1 && videoRatio<1;
+
+ video.classList.toggle("video-rotated",shouldRotate);
+}
+
+$("video").addEventListener("loadedmetadata",fitCameraOrientation);
+$("video").addEventListener("resize",fitCameraOrientation);
+
+window.addEventListener("resize",()=>{
+ requestAnimationFrame(fitCameraOrientation);
+});
+
+window.addEventListener("orientationchange",()=>{
+ setTimeout(fitCameraOrientation,300);
+ setTimeout(fitCameraOrientation,1000);
+});
+
+if(screen.orientation){
+ screen.orientation.addEventListener?.("change",()=>{
+  setTimeout(fitCameraOrientation,300);
+ });
+}
 
 function toast(message){
  $("toast").textContent=message;
@@ -592,6 +434,7 @@ async function lockLandscape(){
    await screen.orientation.lock("landscape");
   }
 
+  setTimeout(fitCameraOrientation,300);
   toast("Landscape mode aktif");
 
  }catch(e){
@@ -606,6 +449,9 @@ async function toggleFullscreen(){
   }else{
    await document.exitFullscreen();
   }
+
+  setTimeout(fitCameraOrientation,300);
+
  }catch(e){
   toast("Fullscreen tidak didukung");
  }
@@ -641,6 +487,17 @@ async function startCamera(){
   await $("video").play();
 
   $("qualityLabel").textContent=q+"P";
+
+  /* Tunggu metadata kamera sebelum menyesuaikan orientasi */
+  if($("video").readyState>=1){
+   fitCameraOrientation();
+  }else{
+   $("video").addEventListener("loadedmetadata",fitCameraOrientation,{once:true});
+  }
+
+  setTimeout(fitCameraOrientation,500);
+  setTimeout(fitCameraOrientation,1500);
+
   toast("Kamera aktif");
 
  }catch(e){
@@ -714,7 +571,6 @@ function startGPS(){
  },()=>{
   $("gpsLabel").textContent="GPS UNAVAILABLE";
   $("gpsSetting").textContent="Unavailable";
-
  },{
   enableHighAccuracy:true,
   maximumAge:1000,
@@ -762,7 +618,6 @@ async function saveBlob(blob){
    await w.close();
 
    return;
-
   }catch(e){}
  }
 
@@ -850,6 +705,10 @@ async function toggleRecording(){
 
   revealHUD();
 
+  /* Pastikan orientasi video diperiksa lagi setelah REC */
+  setTimeout(fitCameraOrientation,300);
+  setTimeout(fitCameraOrientation,1000);
+
  }else{
 
   recording=false;
@@ -868,6 +727,8 @@ async function toggleRecording(){
 
   $("statusDot").classList.remove("rec");
   $("statusText").textContent="STANDBY";
+
+  setTimeout(fitCameraOrientation,300);
 
   toast("Rekaman dihentikan");
  }
